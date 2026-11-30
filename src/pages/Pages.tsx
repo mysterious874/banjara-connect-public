@@ -2508,6 +2508,21 @@ export function ChatConversationPage() {
         return [...byId.values()].sort((left, right) => left.created_at.localeCompare(right.created_at) || left.id.localeCompare(right.id))
       })
       setHasOlderMessages(page.hasMore)
+      // Older pages are inserted immediately so scrolling stays responsive;
+      // sign their media URLs in the background just like the first page.
+      void hydrateConversationMediaUrls(page.messages).then((ready) => {
+        const hydratedById = new Map(ready.map((item) => [item.id, item]))
+        setMessages((current) => {
+          const merged = current.map((item) => {
+            const hydrated = hydratedById.get(item.id)
+            return hydrated ? { ...item, media_signed_url: hydrated.media_signed_url } : item
+          })
+          if (session?.user.id && person) {
+            setCached(`chat-history:${session.user.id}:${conversationId}`, { person, messages: merged, hasOlderMessages: page.hasMore }, 60_000)
+          }
+          return merged
+        })
+      })
     } catch (caught) {
       setError(userFacingError(caught, 'Could not load earlier messages.'))
     } finally {
