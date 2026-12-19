@@ -190,3 +190,56 @@ button, input, textarea, select { font-family: inherit; }
   .route-content__page { animation: none; }
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
+
+/* Authentication screens */
+.auth-page {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(280px, .9fr) minmax(340px, 480px);
+  align-items: center;
+  justify-content: center;
+  gap: clamp(28px, 7vw, 110px);
+  padding: clamp(24px, 6vw, 80px);
+  background:
+    radial-gradient(circle at 15% 18%, rgba(223,135,56,.22), transparent 26%),
+    radial-gradient(circle at 88% 82%, rgba(116,37,54,.12), transparent 28%),
+    var(--connect-canvas);
+}
+.auth-page::before {
+  content: "✦  ◇  ✦";
+  align-self: center;
+  justify-self: center;
+  color: var(--connect-saffron);
+  font-family: Georgia, serif;
+  font-size: clamp(50px, 8vw, 110px);
+  letter-spacing: .16em;
+  opacity: .55;
+  grid-column: 1;
+  grid-row: 1;
+  pointer-events: none;
+}
+.auth-page__brand { position: absolute; top: 28px; left: 34px; }
+.auth-card {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 480px);
+  padding: clamp(26px, 4vw, 42px);
+  border: 1px solid rgba(116,37,54,.12);
+  border-radius: 28px;
+  background: rgba(255,253,248,.96);
+  box-shadow: 0 24px 70px rgba(79,23,36,.12);
+  grid-column: 2;
+  grid-row: 1;
+}
+.auth-card h1 { color: var(--connect-maroon-deep); font-family: Georgia, serif; font-size: clamp(32px, 4vw, 42px); font-weight: 700; letter-spacing: -.045em; }
+.auth-card__intro { color: var(--connect-muted); font-size: 13px; line-height: 1.7; }
+.auth-card .form-stack { gap: 17px; margin-top: 24px; }
+.auth-card .button { width: 100%; }
+.auth-card__divider { margin: 25px 0 14px; color: var(--connect-muted); font-size: 9px; font-weight: 850; letter-spacing: .14em; }
+.auth-card__divider::before, .auth-card__divider::after { background: var(--connect-line); }
+@media (max-width: 760px) {
+  .auth-page { min-height: 100dvh; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 20px; padding: 92px 18px 28px; }
+  .auth-page::before { position: absolute; top: 110px; left: 50%; transform: translateX(-50%); font-size: 54px; }
+  .auth-page__brand { top: 23px; left: 20px; }
+  .auth-card { grid-column: 1; grid-row: 1; width: min(100%, 470px); margin: 0 auto; padding: 26px 22px; border-radius: 23px; }
+}
