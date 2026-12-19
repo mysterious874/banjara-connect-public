@@ -251,3 +251,143 @@ html.theme-dark .chat-screen .chat-bubble--you { color: #fff !important; backgro
 html.theme-dark .splash__content h1 { color: #ff7184 !important; }
 html.theme-dark .splash__line,
 html.theme-dark .splash__loader > span { background: linear-gradient(90deg, #a91f38, #ff7184, #d8324e) !important; }
+
+
+/* Global readability pass: ensure text, icons and controls never inherit low-contrast colors. */
+html.theme-light,
+html.theme-light body,
+html.theme-light #root,
+html.theme-light .app-shell,
+html.theme-light .app-shell__body,
+html.theme-light .route-content,
+html.theme-light main {
+  color: #24191b !important;
+}
+html.theme-light p,
+html.theme-light li,
+html.theme-light span:not(.avatar):not(.notification-badge),
+html.theme-light small,
+html.theme-light strong,
+html.theme-light em,
+html.theme-light label,
+html.theme-light legend,
+html.theme-light summary,
+html.theme-light dt,
+html.theme-light dd {
+  text-shadow: none !important;
+}
+html.theme-light .post-card__text,
+html.theme-light .post-card__meta,
+html.theme-light .post-card__author,
+html.theme-light .user-card__copy,
+html.theme-light .section-heading,
+html.theme-light .feed-heading,
+html.theme-light .page-heading,
+html.theme-light .settings-group,
+html.theme-light .field,
+html.theme-light .field__label,
+html.theme-light .field__hint,
+html.theme-light .empty-state,
+html.theme-light .helper-text,
+html.theme-light .muted,
+html.theme-light .caption,
+html.theme-light .description {
+  color: #443238 !important;
+}
+html.theme-light button,
+html.theme-light [role="button"],
+html.theme-light .icon-button,
+html.theme-light .post-action,
+html.theme-light .bottom-nav__item,
+html.theme-light .tabs__item {
+  color: #4b3037 !important;
+}
+html.theme-light .button,
+html.theme-light .button--primary,
+html.theme-light .button--danger,
+html.theme-light .bottom-nav__item--create {
+  color: #fff !important;
+}
+html.theme-light .button--outline { color: #8f1028 !important; }
+html.theme-light input,
+html.theme-light textarea,
+html.theme-light select,
+html.theme-light option,
+html.theme-light .field__control,
+html.theme-light [contenteditable="true"] {
+  color: #24191b !important;
+  -webkit-text-fill-color: #24191b !important;
+  background-color: #fff !important;
+  caret-color: #b5122b !important;
+}
+html.theme-light input::placeholder,
+html.theme-light textarea::placeholder {
+  color: #76636a !important;
+  -webkit-text-fill-color: #76636a !important;
+  opacity: 1 !important;
+}
+html.theme-light input:disabled,
+html.theme-light textarea:disabled,
+html.theme-light select:disabled,
+html.theme-light button:disabled {
+  color: #6f6064 !important;
+  opacity: .78 !important;
+}
+html.theme-light svg { opacity: 1 !important; }
+html.theme-light .bottom-nav__item.is-active,
+html.theme-light .tabs__item.is-active,
+html.theme-light .post-action.is-liked,
+html.theme-light .post-action.is-saved,
+html.theme-light .text-link,
+html.theme-light a:not(.button) {
+  color: #a30d26 !important;
+}
+html.theme-dark .post-card__text,
+html.theme-dark .post-card__meta,
+html.theme-dark .post-card__author,
+html.theme-dark .user-card__copy,
+html.theme-dark .section-heading,
+html.theme-dark .feed-heading,
+html.theme-dark .page-heading,
+html.theme-dark .settings-group,
+html.theme-dark .field__label,
+html.theme-dark .field__hint,
+html.theme-dark .empty-state,
+html.theme-dark .helper-text,
+html.theme-dark .muted,
+html.theme-dark .caption,
+html.theme-dark .description {
+  color: #e4e1e3 !important;
+}
+html.theme-dark button,
+html.theme-dark [role="button"],
+html.theme-dark .icon-button,
+html.theme-dark .post-action,
+html.theme-dark .bottom-nav__item,
+html.theme-dark .tabs__item {
+  color: #e5e1e3 !important;
+}
+html.theme-dark .button,
+html.theme-dark .button--primary,
+html.theme-dark .button--danger,
+html.theme-dark .bottom-nav__item--create,
+html.theme-dark .chat-screen .chat-bubble--you {
+  color: #fff !important;
+}
+html.theme-dark input,
+html.theme-dark textarea,
+html.theme-dark select,
+html.theme-dark option,
+html.theme-dark .field__control,
+html.theme-dark [contenteditable="true"] {
+  color: #f5f2f3 !important;
+  -webkit-text-fill-color: #f5f2f3 !important;
+  caret-color: #ff7184 !important;
+}
+html.theme-dark input::placeholder,
+html.theme-dark textarea::placeholder {
+  color: #aaa2a5 !important;
+  -webkit-text-fill-color: #aaa2a5 !important;
+  opacity: 1 !important;
+}
+html.theme-dark svg { opacity: 1 !important; }
