@@ -13,15 +13,13 @@ export function AppLayout() {
   const pathname = location.pathname
   const touchStart = useRef<{ x: number; y: number; page: HTMLElement | null } | null>(null)
   const [swipeAnimation, setSwipeAnimation] = useState<{ direction: 'next' | 'previous'; offset: string } | null>(null)
-  const mainTabs = ['/home', '/chat', '/connect', '/create', '/community', '/notifications', '/settings']
+  const mainTabs = ['/chat', '/calls', '/create', '/community', '/settings']
   const tabForPath = (path: string) => {
-    if (path.startsWith('/chat')) return 1
-    if (path.startsWith('/connect')) return 2
-    if (path.startsWith('/create')) return 3
-    if (path.startsWith('/community')) return 4
-    if (path.startsWith('/notifications')) return 5
-    if (path.startsWith('/settings')) return 6
-    if (path.startsWith('/home') || path === '/') return 0
+    if (path.startsWith('/chat')) return 0
+    if (path.startsWith('/calls')) return 1
+    if (path.startsWith('/create')) return 2
+    if (path.startsWith('/community')) return 3
+    if (path.startsWith('/settings')) return 4
     return -1
   }
   const handleTouchStart = (event: TouchEvent<HTMLElement>) => {

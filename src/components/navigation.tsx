@@ -1,5 +1,5 @@
 import { NavLink, useLocation } from 'react-router-dom'
-import { Bell, Compass, Ellipsis, House, MessageCircle, Plus, Settings, UserRound, Users } from 'lucide-react'
+import { Bell, Compass, Ellipsis, House, MessageCircle, Phone, Plus, Settings, UserRound, Users } from 'lucide-react'
 import { BrandLockup } from './brand'
 import { Avatar } from './ui'
 import { useAuth } from '../hooks/AuthProvider'
@@ -11,6 +11,7 @@ import { loadUnreadChatCount } from '../utils/chatData'
 const desktopItems = [
   { to: '/home', label: 'Home', icon: House },
   { to: '/chat', label: 'Chats', icon: MessageCircle },
+  { to: '/calls', label: 'Calls', icon: Phone },
   { to: '/connect', label: 'Connect', icon: Compass },
   { to: '/community', label: 'Community', icon: Users },
   { to: '/notifications', label: 'Alerts', icon: Bell },
@@ -19,12 +20,10 @@ const desktopItems = [
 ]
 
 const mobileItems = [
-  { to: '/home', label: 'Home', icon: House },
   { to: '/chat', label: 'Chats', icon: MessageCircle },
-  { to: '/connect', label: 'Connect', icon: Compass },
+  { to: '/calls', label: 'Calls', icon: Phone },
   { to: '/create', label: 'Create', icon: Plus, emphasized: true },
   { to: '/community', label: 'Community', icon: Users },
-  { to: '/notifications', label: 'Alerts', icon: Bell },
   { to: '/settings', label: 'More', icon: Ellipsis },
 ]
 
@@ -110,7 +109,7 @@ export function Header() {
 }
 
 function isActiveRoute(pathname: string, to: string) {
-  return pathname === to || (to === '/chat' && pathname.startsWith('/chat/')) || (to === '/profile' && pathname.startsWith('/profile')) || (to === '/settings' && pathname.startsWith('/settings'))
+  return pathname === to || (to === '/chat' && pathname.startsWith('/chat/')) || (to === '/calls' && pathname.startsWith('/calls')) || (to === '/profile' && pathname.startsWith('/profile')) || (to === '/settings' && pathname.startsWith('/settings'))
 }
 
 export function DesktopNavigation() {

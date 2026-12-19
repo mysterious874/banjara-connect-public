@@ -21,6 +21,8 @@ const StoriesPage = lazy(() => import('./pages/Pages').then(({ StoriesPage }) =>
 const ReelsPage = lazy(() => import('./pages/Pages').then(({ ReelsPage }) => ({ default: ReelsPage })))
 const ChatListPage = lazy(() => import('./pages/Pages').then(({ ChatListPage }) => ({ default: ChatListPage })))
 const ChatConversationPage = lazy(() => import('./pages/Pages').then(({ ChatConversationPage }) => ({ default: ChatConversationPage })))
+const CallsPage = lazy(() => import('./pages/Pages').then(({ CallsPage }) => ({ default: CallsPage })))
+const CommunityGroupInfoPage = lazy(() => import('./pages/Pages').then(({ CommunityGroupInfoPage }) => ({ default: CommunityGroupInfoPage })))
 const NotificationsPage = lazy(() => import('./pages/Pages').then(({ NotificationsPage }) => ({ default: NotificationsPage })))
 const AssistantPage = lazy(() => import('./pages/Pages').then(({ AssistantPage }) => ({ default: AssistantPage })))
 const SettingsPage = lazy(() => import('./pages/Pages').then(({ SettingsPage }) => ({ default: SettingsPage })))
@@ -207,6 +209,7 @@ export default function App() {
             <Route path="connect" element={<ConnectPage />} />
             <Route path="community" element={<CommunityPage />} />
             <Route path="community/history" element={<BanjaraHistoryPage />} />
+            <Route path="community/groups/:groupId/info" element={<CommunityGroupInfoPage />} />
             <Route path="community/groups/:groupId" element={<CommunityGroupPage />} />
             <Route path="search" element={<SearchPage />} />
             <Route path="create" element={<CreatePostPage />} />
@@ -218,6 +221,7 @@ export default function App() {
             <Route path="reels" element={<ReelsPage />} />
             <Route path="chat" element={<ChatListPage />} />
             <Route path="chat/:conversationId" element={<ChatConversationPage />} />
+            <Route path="calls" element={<CallsPage />} />
             <Route path="notifications" element={<NotificationsPage />} />
             <Route path="assistant" element={<AssistantPage />} />
             <Route path="settings" element={<SettingsPage />} />

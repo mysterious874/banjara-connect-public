@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type MouseEvent, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronRight, CircleHelp, Compass, Heart, KeyRound, LockKeyhole, MapPin, MessageCircle, Paperclip, Pencil, Camera, Plus, Eye, Search, Send, ShieldCheck, Sparkles, Trash2, UserRound, Users, Video, X, Flag, MoreVertical, Palette, VolumeX, Volume2, Ban, LogOut, Download, Maximize2, Minimize2, Forward } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Bell, BookOpen, Check, ChevronRight, CircleHelp, Compass, Heart, KeyRound, LockKeyhole, MapPin, MessageCircle, Paperclip, Pencil, Camera, Plus, Eye, Search, Send, ShieldCheck, Sparkles, Trash2, UserRound, Users, Video, X, Flag, MoreVertical, Palette, VolumeX, Volume2, Ban, LogOut, Download, Maximize2, Minimize2, Forward } from 'lucide-react'
 import { PostCard, PostComposer } from '../components/feed'
 import { BrandLockup, BrandMark } from '../components/brand'
 import { SearchBar } from '../components/search'
@@ -2003,6 +2003,59 @@ export function ReelsPage() {
   return <section className="page-stack"><PageHeading eyebrow="SHORT COMMUNITY FILMS" title="Reels" description="A small visual preview of stories in motion." /><PreviewNotice /><div className="reel-placeholder"><img src="/loom-preview.svg" alt="Abstract, Banjara-inspired geometric threadwork" /><div className="reel-placeholder__copy"><span className="eyebrow">LOCAL ARTWORK PREVIEW</span><h2>Made by hand,<br />held in memory.</h2><p>Short videos will live here when media is connected.</p><Button to="/about" variant="outline">About the community</Button></div></div></section>
 }
 
+export function CallsPage() {
+  const { session } = useAuth()
+  const [conversations, setConversations] = useState<Awaited<ReturnType<typeof loadConversations>>>([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [query, setQuery] = useState('')
+  useEffect(() => {
+    let active = true
+    if (!session?.user) {
+      setConversations([])
+      setIsLoading(false)
+      return () => { active = false }
+    }
+    void loadConversations().then((rows) => {
+      if (active) setConversations(rows)
+    }).catch((caught) => {
+      if (active) setError(userFacingError(caught, 'Could not load call contacts.'))
+    }).finally(() => {
+      if (active) setIsLoading(false)
+    })
+    return () => { active = false }
+  }, [session?.user.id])
+  const visible = conversations.filter((conversation) => {
+    const name = conversation.member.display_name || conversation.member.username || ''
+    return name.toLowerCase().includes(query.trim().toLowerCase())
+  })
+  return (
+    <section className="page-stack calls-page">
+      <PageHeading eyebrow="VOICE & VIDEO" title="Calls" description="Start a private call from your conversations." />
+      <form className="structure-search" role="search" onSubmit={(event) => event.preventDefault()}>
+        <Search size={18} aria-hidden="true" />
+        <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Search call contacts" placeholder="Search people" />
+      </form>
+      {isLoading ? <Loading label="Loading call contacts" /> : error ? <ErrorState title="Could not load calls" description={error} /> : visible.length ? (
+        <div className="calls-list">
+          {visible.map((conversation) => {
+            const name = conversation.member.display_name || conversation.member.username
+            return (
+              <article className="call-row" key={conversation.id}>
+                <Link className="call-row__person" to={`/chat/${conversation.id}`}>
+                  <Avatar name={name} image={conversation.member.avatar_url ?? undefined} />
+                  <span><strong>{name}</strong><small>@{conversation.member.username}</small></span>
+                </Link>
+                <CallInviteControls recipientId={conversation.member.id} peerName={name} compact hideIncomingPrompt />
+              </article>
+            )
+          })}
+        </div>
+      ) : <EmptyState title="No call contacts" description="Start a conversation first, then call from here." action={<Button to="/chat" variant="outline">Open chats</Button>} />}
+    </section>
+  )
+}
+
 function readDeletedChatTimestamps(userId: string | undefined): Record<string, string> {
   if (!userId) return {}
   try {
@@ -2055,12 +2108,51 @@ export function ChatListPage() {
   const holdPointerId = useRef<number | null>(null)
   const holdStartPoint = useRef<{ x: number; y: number } | null>(null)
   const suppressNextChatClick = useRef(false)
+  const [chatSearch, setChatSearch] = useState('')
+  const [chatFilter, setChatFilter] = useState<'all' | 'direct' | 'groups' | 'calls'>('all')
+  const [chatGroups, setChatGroups] = useState<Array<{ id: string; name: string; description: string }>>([])
+  const [chatGroupsLoading, setChatGroupsLoading] = useState(false)
 
   useEffect(() => {
     setDeletedAtByConversation(readDeletedChatTimestamps(userId))
     setMutedIds(readMutedChatIds(userId))
     setSelectedIds([])
   }, [userId])
+
+  useEffect(() => {
+    let active = true
+    if (!session?.user) {
+      setChatGroups([])
+      setChatGroupsLoading(false)
+      return () => { active = false }
+    }
+    setChatGroupsLoading(true)
+    void (async () => {
+      try {
+        const { data: memberships } = await supabase
+          .from('community_group_members')
+          .select('group_id')
+          .eq('user_id', session.user.id)
+        const ids = [...new Set((memberships ?? []).map((member) => member.group_id))]
+        if (!ids.length) {
+          if (active) setChatGroups([])
+          return
+        }
+        const { data, error: groupError } = await supabase
+          .from('community_groups')
+          .select('id,name,description')
+          .in('id', ids)
+          .order('created_at', { ascending: false })
+        if (groupError) throw groupError
+        if (active) setChatGroups((data ?? []) as Array<{ id: string; name: string; description: string }>)
+      } catch {
+        if (active) setChatGroups([])
+      } finally {
+        if (active) setChatGroupsLoading(false)
+      }
+    })()
+    return () => { active = false }
+  }, [session?.user.id])
 
   useEffect(() => {
     let active = true
@@ -2191,9 +2283,32 @@ export function ChatListPage() {
     const deletedAt = deletedAtByConversation[conversation.id]
     return !deletedAt || Boolean(conversation.lastMessage && Date.parse(conversation.lastMessage.created_at) > Date.parse(deletedAt))
   })
+  const filteredConversations = visibleConversations.filter((conversation) => {
+    if (chatFilter === 'groups' || chatFilter === 'calls') return false
+    const name = conversation.member.display_name || conversation.member.username || ''
+    return name.toLowerCase().includes(chatSearch.trim().toLowerCase())
+  })
+  const filteredGroups = chatGroups.filter((group) => (
+    chatFilter === 'groups'
+    && group.name.toLowerCase().includes(chatSearch.trim().toLowerCase())
+  ))
 
   return <section className="page-stack">
-    <PageHeading eyebrow="CONVERSATIONS" title="Chat" description="Your conversations." />
+    <div className="chat-home-header">
+      <div className="chat-home-brand"><BrandMark /><div><strong>Connect</strong><small>Conversations</small></div></div>
+      <div className="chat-home-actions"><Button to="/notifications" variant="quiet" aria-label="Notifications"><Bell size={19} /></Button><Button to={session?.user ? `/profile/${session.user.id}` : '/profile'} variant="quiet" aria-label="Profile"><UserRound size={19} /></Button></div>
+    </div>
+    <form className="structure-search" role="search" onSubmit={(event) => event.preventDefault()}>
+      <Search size={18} aria-hidden="true" />
+      <input type="search" value={chatSearch} onChange={(event) => setChatSearch(event.target.value)} aria-label="Search conversations" placeholder="Search chats" />
+    </form>
+    <div className="chat-filter-tabs" role="tablist" aria-label="Conversation filters">
+      {(['all', 'direct', 'groups', 'calls'] as const).map((filter) => (
+        <button key={filter} type="button" role="tab" aria-selected={chatFilter === filter} className={chatFilter === filter ? 'active' : ''} onClick={() => setChatFilter(filter)}>
+          {filter === 'all' ? 'All' : filter[0].toUpperCase() + filter.slice(1)}
+        </button>
+      ))}
+    </div>
     {selectedIds.length > 0 && <div className="chat-list-selection" role="toolbar" aria-label="Selected chats">
       <button type="button" onClick={() => setSelectedIds([])} aria-label="Close selection">×</button>
       <strong>{selectedIds.length} selected</strong>
@@ -2201,8 +2316,18 @@ export function ChatListPage() {
       <button type="button" onClick={toggleMuteSelected}>{selectedIds.every((id) => mutedIds.includes(id)) ? 'Unmute' : 'Mute'}</button>
       <button type="button" onClick={() => void blockSelected()}><Ban size={14} /> Block</button>
     </div>}
-    {isLoading ? <Loading label="Loading conversations" /> : error && !conversations.length ? <ErrorState title="Could not load conversations" description={error} /> : visibleConversations.length ? <div className="chat-list">
-      {visibleConversations.map((conversation) => {
+    {chatGroupsLoading && chatFilter === 'groups' ? <Loading label="Loading groups" /> : chatFilter === 'calls' ? <div className="chat-list chat-list--calls"><Link className="chat-row" to="/calls"><span className="chat-row__call-icon"><Video size={20} /></span><span className="chat-row__copy"><strong>All calls</strong><span>Find a conversation and start a voice or video call</span></span><ChevronRight size={18} /></Link></div> : chatFilter === 'groups' ? (
+      filteredGroups.length ? <div className="chat-list">
+        {filteredGroups.map((group) => (
+          <Link to={`/community/groups/${group.id}`} className="chat-row" key={group.id}>
+            <Avatar name={group.name} />
+            <span className="chat-row__copy"><strong>{group.name}</strong><span>{group.description || 'Community group'}</span></span>
+            <ChevronRight size={18} />
+          </Link>
+        ))}
+      </div> : <EmptyState title="No groups found" description={chatSearch ? 'Try another group name.' : 'You have not joined a community group yet.'} />
+    ) : isLoading ? <Loading label="Loading conversations" /> : error && !conversations.length ? <ErrorState title="Could not load conversations" description={error} /> : filteredConversations.length ? <div className="chat-list">
+      {filteredConversations.map((conversation) => {
         const name = conversation.member.display_name || conversation.member.username
         const selected = selectedIds.includes(conversation.id)
         const online = onlineUserIds.has(conversation.member.id)
@@ -2684,6 +2809,57 @@ type CommunityGroupMessage = {
   media_signed_url?: string | null
   is_deleted_for_everyone: boolean
   created_at: string
+}
+
+export function CommunityGroupInfoPage() {
+  const { groupId = '' } = useParams()
+  const navigate = useNavigate()
+  const [group, setGroup] = useState<{ id: string; name: string; description: string | null; avatar_url: string | null } | null>(null)
+  const [memberCount, setMemberCount] = useState<number | null>(null)
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState('')
+  useEffect(() => {
+    let active = true
+    void (async () => {
+      try {
+        const { data, error: groupError } = await supabase.from('community_groups').select('id,name,description,avatar_url').eq('id', groupId).maybeSingle()
+        if (groupError) throw groupError
+        const { count, error: countError } = await supabase.from('community_group_members').select('user_id', { count: 'exact', head: true }).eq('group_id', groupId)
+        if (countError) throw countError
+        if (active) {
+          setGroup(data)
+          setMemberCount(count ?? 0)
+        }
+      } catch (caught) {
+        if (active) setError(userFacingError(caught, 'Could not load group information.'))
+      } finally {
+        if (active) setIsLoading(false)
+      }
+    })()
+    return () => { active = false }
+  }, [groupId])
+  if (isLoading) return <section className="page-stack"><Loading label="Loading group information" /></section>
+  if (error) return <section className="page-stack"><ErrorState title="Could not load group" description={error} /></section>
+  if (!group) return <section className="page-stack"><EmptyState title="Group unavailable" description="This group could not be found." /></section>
+  return (
+    <section className="page-stack group-info-page">
+      <button type="button" className="structure-back" onClick={() => navigate(-1)}><ArrowLeft size={18} />Back</button>
+      <div className="group-info-hero">
+        <Avatar name={group.name} image={group.avatar_url ?? undefined} />
+        <div><span className="eyebrow">COMMUNITY GROUP</span><h1>{group.name}</h1><p>{memberCount ?? 0} members</p></div>
+      </div>
+      {group.description && <p className="group-info-description">{group.description}</p>}
+      <div className="group-info-actions">
+        <Button to={`/community/groups/${groupId}`} variant="outline"><MessageCircle size={17} />Open chat</Button>
+        <Button variant="outline"><Search size={17} />Search</Button>
+      </div>
+      <div className="settings-group">
+        <h2>Group information</h2>
+        <div className="settings-row"><div><strong>Notifications</strong><small>Use the existing conversation controls to manage alerts.</small></div><ChevronRight size={18} /></div>
+        <div className="settings-row"><div><strong>Privacy & security</strong><small>Only signed-in members can access this community.</small></div><ChevronRight size={18} /></div>
+      </div>
+    </section>
+  )
 }
 
 export function CommunityGroupPage() {
