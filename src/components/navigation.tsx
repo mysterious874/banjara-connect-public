@@ -1,5 +1,5 @@
 import { NavLink, useLocation } from 'react-router-dom'
-import { Bell, Compass, Ellipsis, House, MessageCircle, Phone, Plus, Settings, UserRound, Users } from 'lucide-react'
+import { Bell, Compass, House, MessageCircle, Phone, Plus, Settings, UserRound, Users } from 'lucide-react'
 import { BrandLockup } from './brand'
 import { Avatar } from './ui'
 import { useAuth } from '../hooks/AuthProvider'
