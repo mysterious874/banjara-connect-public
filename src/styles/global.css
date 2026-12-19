@@ -5125,3 +5125,87 @@ html.theme-dark .splash__loader > span {
 html.theme-dark .splash__stitch {
   background: repeating-linear-gradient(90deg, #f59e0b 0 10px, transparent 10px 16px, #fbbf24 16px 24px, transparent 24px 31px, #d97706 31px 37px, transparent 37px 44px);
 }
+
+
+/* Accessible refinements for both Connect themes. */
+html.theme-light {
+  color-scheme: light;
+  --bc-maroon: #9a5a08;
+  --bc-maroon-dark: #754205;
+  --bc-orange: #b96b0b;
+  --bc-gold: #9a5a08;
+  --bc-cream: #faf7f0;
+  --bc-paper: #ffffff;
+  --bc-white: #ffffff;
+  --bc-text: #211d17;
+  --bc-muted: #625b50;
+  --bc-line: #e6ddcf;
+  --bc-soft: #f2eadc;
+  --bc-shadow: 0 12px 34px rgb(55 40 20 / 10%);
+  --ink: var(--bc-text);
+  --muted: var(--bc-muted);
+  --line: var(--bc-line);
+  --paper: var(--bc-cream);
+  --white: var(--bc-paper);
+}
+html.theme-light body {
+  color: var(--bc-text);
+  background: radial-gradient(circle at 8% 0%, rgb(185 107 11 / 6%), transparent 28%), var(--bc-cream);
+}
+html.theme-light .topbar { background: rgb(250 247 240 / 96%); border-color: var(--bc-line); }
+html.theme-light .button,
+html.theme-light .button--primary,
+html.theme-light .bottom-nav__item--create {
+  color: #fff !important;
+  background: #8b5108;
+  border-color: #8b5108;
+}
+html.theme-light .button:hover:not(:disabled) { color: #fff !important; background: #6f4006; border-color: #6f4006; }
+html.theme-light .button--outline { color: #754205; border-color: #c9a875; }
+html.theme-light .button--quiet { color: #4c4337; }
+html.theme-light .bottom-nav { background: #fff; border-color: var(--bc-line); }
+html.theme-light .bottom-nav__item { color: #625b50; }
+html.theme-light .bottom-nav__item.is-active { color: #754205; background: #f5ead8; }
+html.theme-light .field__label { color: #342d23; }
+html.theme-light .field__control { color: #211d17; background: #fff; border-color: #d8cdbd; }
+html.theme-light .brand-lockup__name,
+html.theme-light .brand-lockup__name span,
+html.theme-light .brand-mark { color: #754205; }
+
+html.theme-dark {
+  color-scheme: dark;
+  --bc-gold: #e8ad42;
+  --bc-orange: #d99a32;
+}
+html.theme-dark .button,
+html.theme-dark .button--primary,
+html.theme-dark .bottom-nav__item--create {
+  color: #21180a !important;
+  background: #e8ad42;
+  border-color: #e8ad42;
+}
+html.theme-dark .button:hover:not(:disabled) { color: #21180a !important; background: #f0bd5d; border-color: #f0bd5d; }
+html.theme-dark .button--outline { color: #f0bd5d; border-color: #80602d; }
+html.theme-dark .button--quiet { color: #d5d0c7; }
+html.theme-dark .field__label,
+html.theme-dark label { color: #e5e0d7; }
+html.theme-dark .field__control,
+html.theme-dark input,
+html.theme-dark textarea,
+html.theme-dark select {
+  color: #f5f2eb;
+  background: #1b1f25;
+  border-color: #414750;
+}
+html.theme-dark input::placeholder,
+html.theme-dark textarea::placeholder { color: #a7a39b; opacity: 1; }
+html.theme-dark .bottom-nav__item { color: #c0c3c8; }
+html.theme-dark .bottom-nav__item.is-active { color: #f0bd5d; }
+html.theme-dark .eyebrow,
+html.theme-dark .text-link,
+html.theme-dark .post-action.is-liked,
+html.theme-dark .post-action.is-saved { color: #f0bd5d; }
+html.theme-dark .notification-badge { color: #fff; background: #c83232; }
+html.theme-dark .preview-notice { color: #e7e1d5; background: #29251d; border-color: #51432a; }
+html.theme-dark .icon-button { color: #ded9d0; }
+html.theme-dark .icon-button:hover { background: #292d33; }
