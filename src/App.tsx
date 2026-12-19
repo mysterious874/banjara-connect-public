@@ -170,7 +170,7 @@ export default function App() {
 
   useEffect(() => {
     const applyTheme = () => {
-      const saved = window.localStorage.getItem('banjara-theme') || 'light'
+      const saved = window.localStorage.getItem('banjara-theme') || 'dark'
       const dark = saved === 'dark' || (saved === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
       document.documentElement.dataset.theme = saved
       document.documentElement.classList.toggle('theme-dark', dark)
