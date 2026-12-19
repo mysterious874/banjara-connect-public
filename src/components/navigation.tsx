@@ -20,11 +20,11 @@ const desktopItems = [
 ]
 
 const mobileItems = [
+  { to: '/home', label: 'Home', icon: House },
   { to: '/chat', label: 'Chats', icon: MessageCircle },
-  { to: '/calls', label: 'Calls', icon: Phone },
+  { to: '/connect', label: 'Connect', icon: Compass },
   { to: '/create', label: 'Create', icon: Plus, emphasized: true },
   { to: '/community', label: 'Community', icon: Users },
-  { to: '/settings', label: 'More', icon: Ellipsis },
 ]
 
 function useUnreadChatCount(sessionUserId: string | undefined) {
@@ -126,8 +126,49 @@ export function BottomNavigation() {
   const location = useLocation()
   const { session } = useAuth()
   const unreadChatCount = useUnreadChatCount(session?.user.id)
-  return <nav className="bottom-nav" aria-label="Main navigation">{mobileItems.map(({ to, label, icon: Icon, emphasized }) => {
-    const active = isActiveRoute(location.pathname, to)
-    return <NavLink key={to} to={to} aria-label={label === 'AI' ? 'AI Assistant' : label === 'More' ? 'More settings' : label} aria-current={active ? 'page' : undefined} className={`bottom-nav__item${active ? ' is-active' : ''}${emphasized ? ' bottom-nav__item--create' : ''}`}><span className="bottom-nav__icon nav-icon-wrap"><Icon size={emphasized ? 20 : 16} strokeWidth={active ? 2.4 : 1.8} />{to === '/chat' && unreadChatCount > 0 && <span className="nav-badge">{unreadChatCount > 99 ? '99+' : unreadChatCount}</span>}</span><span>{label}</span></NavLink>
-  })}</nav>
+  const [unreadNotificationCount, setUnreadNotificationCount] = useState(0)
+
+  useEffect(() => {
+    let active = true
+    if (!session?.user.id) {
+      setUnreadNotificationCount(0)
+      return () => { active = false }
+    }
+    const refresh = async () => {
+      try {
+        const count = await loadUnreadNotificationCount()
+        if (active) setUnreadNotificationCount(count)
+      } catch {
+        if (active) setUnreadNotificationCount(0)
+      }
+    }
+    void refresh()
+    const unsubscribe = subscribeToPostgresChanges({
+      topic: `bottom-nav-notifications:${session.user.id}`,
+      event: '*',
+      table: 'notifications',
+      filter: `user_id=eq.${session.user.id}`,
+    }, () => { void refresh() })
+    return () => { active = false; unsubscribe() }
+  }, [session?.user.id])
+
+  const notificationBadge = unreadNotificationCount > 99 ? '99+' : String(unreadNotificationCount)
+  const alertsActive = isActiveRoute(location.pathname, '/notifications')
+  const settingsActive = isActiveRoute(location.pathname, '/settings')
+
+  return <nav className="bottom-nav" aria-label="Main navigation">
+    {mobileItems.map(({ to, label, icon: Icon, emphasized }) => {
+      const active = isActiveRoute(location.pathname, to)
+      return <NavLink key={to} to={to} aria-current={active ? 'page' : undefined} className={`bottom-nav__item${active ? ' is-active' : ''}${emphasized ? ' bottom-nav__item--create' : ''}`}>
+        <span className="bottom-nav__icon nav-icon-wrap"><Icon size={emphasized ? 20 : 16} strokeWidth={active ? 2.4 : 1.8} />{to === '/chat' && unreadChatCount > 0 && <span className="nav-badge">{unreadChatCount > 99 ? '99+' : unreadChatCount}</span>}</span>
+        <span>{label}</span>
+      </NavLink>
+    })}
+    <NavLink to="/notifications" style={{ gridColumn: 6, gridRow: 1 }} aria-label={unreadNotificationCount ? `Notifications, ${unreadNotificationCount} unread` : 'Notifications'} aria-current={alertsActive ? 'page' : undefined} className={`bottom-nav__item bottom-nav__utility${alertsActive ? ' is-active' : ''}`}>
+      <span className="bottom-nav__icon nav-icon-wrap"><Bell size={18} />{unreadNotificationCount > 0 && <span className="nav-badge">{notificationBadge}</span>}</span><span>Alerts</span>
+    </NavLink>
+    <NavLink to="/settings" style={{ gridColumn: 7, gridRow: 1 }} aria-label="Settings" aria-current={settingsActive ? 'page' : undefined} className={`bottom-nav__item bottom-nav__utility${settingsActive ? ' is-active' : ''}`}>
+      <span className="bottom-nav__icon"><Settings size={18} /></span><span>Settings</span>
+    </NavLink>
+  </nav>
 }
