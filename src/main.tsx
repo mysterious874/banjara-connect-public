@@ -19,6 +19,7 @@ function applyAppTheme() {
   const resolved = saved === 'system'
     ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
     : saved
+  document.documentElement.dataset.theme = saved
   document.documentElement.classList.toggle('theme-light', resolved === 'light')
   document.documentElement.classList.toggle('theme-dark', resolved === 'dark')
   document.documentElement.style.colorScheme = resolved
@@ -30,9 +31,10 @@ window.addEventListener('storage', (event) => {
   if (event.key === 'banjara-theme') applyAppTheme()
 })
 const systemTheme = window.matchMedia('(prefers-color-scheme: dark)')
-systemTheme.addEventListener?.('change', () => {
+const handleSystemThemeChange = () => {
   if ((window.localStorage.getItem('banjara-theme') || 'light') === 'system') applyAppTheme()
-})
+}
+systemTheme.addEventListener?.('change', handleSystemThemeChange)
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

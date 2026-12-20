@@ -25,10 +25,13 @@ test('sign-out proceeds even if push subscription cleanup fails', () => {
 })
 
 test('theme initialization keeps light and dark classes mutually exclusive', () => {
-  const source = read('src/App.tsx')
+  const source = read('src/main.tsx')
+  const app = read('src/App.tsx')
   assert.match(source, /classList\.toggle\('theme-light', resolved === 'light'\)/)
   assert.match(source, /classList\.toggle\('theme-dark', resolved === 'dark'\)/)
+  assert.match(source, /dataset\.theme = saved/)
   assert.match(source, /\|\| 'light'/)
+  assert.doesNotMatch(app, /const applyTheme =/)
 })
 
 test('production build runs the automated test suite before typecheck and bundling', () => {
