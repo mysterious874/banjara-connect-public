@@ -205,6 +205,7 @@ export function CommunityHubPage() {
         </div>
       </article>)}
     </div>}
+    <p className="micro-note"><ShieldCheck size={14} /> Please follow our <Link className="text-link" to="/community-guidelines">Community Guidelines</Link> when sharing resources.</p>
     {isAdmin && pendingCount > 0 && <p className="micro-note"><ShieldCheck size={14} /> {pendingCount} submission(s) awaiting moderation.</p>}
   </section>
 }
