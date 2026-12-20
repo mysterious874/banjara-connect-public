@@ -5,6 +5,7 @@ on:
     branches: [feat/native-android-calling]
     paths:
       - "android/**"
+      - "src/hooks/AuthProvider.tsx"
       - ".github/workflows/android-native-build.yml"
   pull_request:
     branches: [feat/native-android-calling]
