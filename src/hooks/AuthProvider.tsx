@@ -6,7 +6,7 @@ import type { ProfileRecord, ProfileUpdate } from '../types/app'
 import { getCached, setCached } from '../utils/performanceCache'
 import { unregisterPushNotifications } from '../utils/pushNotifications'
 
-const profileColumns = 'id,username,display_name,avatar_url,bio,location,is_verified'
+const profileColumns = 'id,username,display_name,avatar_url,bio,location,is_verified,is_admin'
 
 async function loadOrCreateProfile(user: User): Promise<ProfileRecord> {
   const { data, error } = await supabase.from('profiles').select(profileColumns).eq('id', user.id).maybeSingle()
