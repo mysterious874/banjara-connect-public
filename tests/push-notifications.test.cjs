@@ -156,3 +156,18 @@ test('settings checks server push readiness separately from browser subscription
   assert.match(source, /health_check: true/)
   assert.match(source, /return 'service-unavailable'/)
 })
+
+
+test('incoming calls request a dedicated push and use a persistent vibrating call notification', () => {
+  const callSource = fs.readFileSync(path.resolve(__dirname, '..', 'src/components/calling/CallInviteControls.tsx'), 'utf8')
+  const edgeSource = fs.readFileSync(path.resolve(__dirname, '..', 'supabase/functions/send-chat-push/index.ts'), 'utf8')
+  const workerSource = fs.readFileSync(path.resolve(__dirname, '..', 'src/sw.ts'), 'utf8')
+  const promptSource = fs.readFileSync(path.resolve(__dirname, '..', 'src/components/calling/AppWideIncomingCall.tsx'), 'utf8')
+  assert.match(callSource, /event_type: 'incoming_call', call_id: data\.id/)
+  assert.match(edgeSource, /event_type === "incoming_call"/)
+  assert.match(edgeSource, /call\.caller_id !== user\.id/)
+  assert.match(edgeSource, /connect:call:/)
+  assert.match(workerSource, /requireInteraction: true/)
+  assert.match(workerSource, /vibrate: \[900, 350, 900, 350, 1400\]/)
+  assert.match(promptSource, /new AudioContext\(\)/)
+})
