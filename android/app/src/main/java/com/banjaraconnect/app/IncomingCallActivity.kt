@@ -1,6 +1,7 @@
 package com.banjaraconnect.app
 
 import android.app.Activity
+import android.content.Intent
 import android.os.Bundle
 import android.view.Gravity
 import android.widget.Button
@@ -40,7 +41,11 @@ class IncomingCallActivity : Activity() {
             text = "Open Connect"
             setOnClickListener {
                 stopRinging()
-                startActivity(packageManager.getLaunchIntentForPackage(packageName))
+                val openApp = Intent(this@IncomingCallActivity, MainActivity::class.java).apply {
+                    putExtra(MainActivity.EXTRA_INCOMING_CALL_ID, intent.getStringExtra(EXTRA_CALL_ID))
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                }
+                startActivity(openApp)
                 finish()
             }
         })
