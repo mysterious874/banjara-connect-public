@@ -15,7 +15,7 @@ test('profile report action routes to the authenticated profile-report flow', ()
 })
 
 test('profile report migration enforces authentication, non-self reporting and duplicate protection', () => {
-  const migration = read('supabase/migrations/20261220054730_add_secure_profile_reporting.sql')
+  const migration = read('supabase/migrations/20261220054850_add_secure_profile_reporting.sql')
   assert.match(migration, /v_reporter_id uuid := auth\.uid\(\)/i)
   assert.match(migration, /p_reported_user_id = v_reporter_id/i)
   assert.match(migration, /r\.status in \('open', 'reviewing'\)/i)
