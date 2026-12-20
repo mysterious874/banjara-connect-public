@@ -17,11 +17,12 @@ precacheAndRoute(self.__WB_MANIFEST)
 
 self.addEventListener('push', (event) => {
   if (!event.data) return
-  let data: { title?: string; body?: string; url?: string; icon?: string; badge?: string; tag?: string } = {}
+  let data: { title?: string; body?: string; url?: string; icon?: string; badge?: string; tag?: string; type?: string; call_type?: string } = {}
   try { data = event.data.json() } catch { data = { body: event.data.text() } }
 
   const title = data.title || 'Banjara Connect'
-  const options: NotificationOptions & { renotify?: boolean } = {
+  const isIncomingCall = data.type === 'incoming_call'
+  const options: NotificationOptions & { renotify?: boolean; vibrate?: number[] } = {
     body: data.body || 'You have a new notification.',
     icon: data.icon || '/banjara-mark.svg',
     badge: data.badge || '/banjara-mark.svg',
@@ -30,6 +31,7 @@ self.addEventListener('push', (event) => {
     // Otherwise every push remains visible instead of replacing the previous one.
     tag: data.tag || undefined,
     renotify: Boolean(data.tag),
+    ...(isIncomingCall ? { requireInteraction: true, vibrate: [900, 350, 900, 350, 1400] } : {}),
   }
   event.waitUntil(self.registration.showNotification(title, options))
 })
