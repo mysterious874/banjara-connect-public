@@ -36,6 +36,13 @@ test('community resource migration restricts visibility and moderation with RLS'
   assert.match(grants, /grant insert \(user_id, kind, title, description/)
 })
 
+test('member directory can filter profiles by city and verification status', () => {
+  const community = read('src/pages/Pages.tsx')
+  assert.match(community, /Filter by city or district/)
+  assert.match(community, /Verified members only/)
+  assert.match(community, /user\.is_verified/)
+})
+
 test('community guidelines are reachable from the hub and include privacy and anti-abuse rules', () => {
   const app = read('src/App.tsx')
   const hub = read('src/pages/CommunityHubPage.tsx')
