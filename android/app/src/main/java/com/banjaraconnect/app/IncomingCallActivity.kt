@@ -6,6 +6,7 @@ import android.view.Gravity
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.content.ContextCompat
 
 class IncomingCallActivity : Activity() {
     companion object {
@@ -14,10 +15,15 @@ class IncomingCallActivity : Activity() {
         const val EXTRA_CALL_TYPE = "call_type"
     }
 
+    private var callNotificationId: Int = 0
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val callId = intent.getStringExtra(EXTRA_CALL_ID).orEmpty()
         val caller = intent.getStringExtra(EXTRA_CALLER) ?: "Connect caller"
+        callNotificationId = callId.hashCode()
+        if (callId.isBlank()) { finish(); return }
+
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
@@ -25,23 +31,37 @@ class IncomingCallActivity : Activity() {
         }
         root.addView(TextView(this).apply { text = "Incoming Connect call"; textSize = 25f })
         root.addView(TextView(this).apply { text = caller; textSize = 20f; setPadding(0, 20, 0, 36) })
+        root.addView(TextView(this).apply {
+            text = "Native call controls are being connected. Use the Connect app to answer or decline."
+            textSize = 14f
+            setPadding(0, 0, 0, 24)
+        })
         root.addView(Button(this).apply {
-            text = "Accept"
+            text = "Open Connect"
             setOnClickListener {
-                // TODO: invoke authenticated Supabase accept-call RPC, then open call UI.
-                stopService(android.content.Intent(this@IncomingCallActivity, CallRingtoneService::class.java))
+                stopRinging()
+                startActivity(packageManager.getLaunchIntentForPackage(packageName))
                 finish()
             }
         })
         root.addView(Button(this).apply {
-            text = "Decline"
-            setOnClickListener {
-                // TODO: invoke authenticated Supabase reject-call RPC.
-                stopService(android.content.Intent(this@IncomingCallActivity, CallRingtoneService::class.java))
-                finish()
-            }
+            text = "Dismiss"
+            setOnClickListener { stopRinging(); finish() }
         })
         setContentView(root)
-        if (callId.isNotBlank()) startService(android.content.Intent(this, CallRingtoneService::class.java))
+        try {
+            ContextCompat.startForegroundService(this, android.content.Intent(this, CallRingtoneService::class.java))
+        } catch (_: Exception) {
+            // The heads-up/full-screen notification remains available if audio service start is denied.
+        }
+    }
+
+    private fun stopRinging() {
+        stopService(android.content.Intent(this, CallRingtoneService::class.java))
+        getSystemService(android.app.NotificationManager::class.java).cancel(callNotificationId)
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
     }
 }
