@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { Phone, Video, PhoneOff, Check, X, Users, Mic, MicOff, Camera, CameraOff, SwitchCamera, Volume2, VolumeX } from 'lucide-react'
 import { useAuth } from '../../hooks/AuthProvider'
 import { supabase } from '../../utils/supabase'
+import { sendPushEvent } from '../../utils/pushNotifications'
 
 type CallType = 'voice' | 'video'
 type CallStatus = 'ringing' | 'active' | 'rejected' | 'ended' | 'missed'
@@ -98,6 +99,9 @@ export function CallInviteControls({ recipientId, groupId, peerName, compact = f
       }).select('id,caller_id,recipient_id,group_id,call_type,status,created_at').single()
       if (error) throw error
       setOutgoing(data as CallSession)
+      // Push the call invite while the caller's authenticated session is still active.
+      // The Edge Function verifies this call row and resolves its recipient(s) server-side.
+      void sendPushEvent({ event_type: 'incoming_call', call_id: data.id })
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error || '')
       console.error('Banjara Connect start-call failed:', error)
