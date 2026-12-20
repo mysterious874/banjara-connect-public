@@ -12,6 +12,7 @@ test('moderation queue is routed and protected by database admin checks', () => 
   assert.match(app, /path="admin\/reports"/)
   assert.match(pages, /supabase\.rpc\('load_admin_reports'/)
   assert.match(pages, /supabase\.rpc\('update_admin_report'/)
+  assert.match(pages, /profile\?\.is_admin/)
   assert.match(migration, /where id = auth\.uid\(\) and is_admin = true/gi)
   assert.match(migration, /revoke all on function public\.load_admin_reports/i)
   assert.match(migration, /grant execute on function public\.load_admin_reports\(integer, integer\) to authenticated/i)
