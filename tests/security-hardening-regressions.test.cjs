@@ -19,7 +19,7 @@ test('reports INSERT and SELECT policies are consolidated without weakening pred
 test('group membership helper RPCs cannot inspect another user membership or admin status', () => {
   const source = read('supabase/migrations/20261220062253_restrict_group_membership_helper_to_self.sql')
   assert.equal((source.match(/p_user_id = auth\.uid\(\)/g) || []).length, 2)
-  assert.equal((source.match(/where user_id = auth\.uid\(\)/g) || []).length, 2)
+  assert.equal((source.match(/and user_id = auth\.uid\(\)/g) || []).length, 2)
   assert.match(source, /security definer/i)
   assert.match(source, /pg_temp/i)
 })
