@@ -10,6 +10,7 @@ const HomePage = lazy(() => import('./pages/Pages').then(({ HomePage }) => ({ de
 const ConnectPage = lazy(() => import('./pages/Pages').then(({ ConnectPage }) => ({ default: ConnectPage })))
 const CommunityPage = lazy(() => import('./pages/Pages').then(({ CommunityPage }) => ({ default: CommunityPage })))
 const CommunityHubPage = lazy(() => import('./pages/CommunityHubPage').then(({ CommunityHubPage }) => ({ default: CommunityHubPage })))
+const CommunityGuidelinesPage = lazy(() => import('./pages/CommunityGuidelinesPage').then(({ CommunityGuidelinesPage }) => ({ default: CommunityGuidelinesPage })))
 const BanjaraHistoryPage = lazy(() => import('./pages/BanjaraHistoryPage').then(({ BanjaraHistoryPage }) => ({ default: BanjaraHistoryPage })))
 const CommunityGroupPage = lazy(() => import('./pages/Pages').then(({ CommunityGroupPage }) => ({ default: CommunityGroupPage })))
 const SearchPage = lazy(() => import('./pages/Pages').then(({ SearchPage }) => ({ default: SearchPage })))
@@ -163,6 +164,7 @@ export default function App() {
             <Route path="connect" element={<ConnectPage />} />
             <Route path="community" element={<CommunityPage />} />
             <Route path="community-hub" element={<CommunityHubPage />} />
+            <Route path="community-guidelines" element={<CommunityGuidelinesPage />} />
             <Route path="community/history" element={<BanjaraHistoryPage />} />
             <Route path="community/groups/:groupId/info" element={<CommunityGroupInfoPage />} />
             <Route path="community/groups/:groupId" element={<CommunityGroupPage />} />
