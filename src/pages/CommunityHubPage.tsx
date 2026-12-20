@@ -159,6 +159,7 @@ export function CommunityHubPage() {
       <Button onClick={() => { setError(''); setSuccess(''); setShowForm((current) => !current) }}><Plus size={16} />Share a resource</Button>
     </div>
 
+    <Button to="/connect" variant="outline">Member directory <ArrowRight size={16} /></Button>
     <div className="settings-group">
       <div className="section-heading"><div><span className="eyebrow">THE COMMUNITY BOARD</span><h2>Discover and contribute</h2></div><span className="micro-note">{publishedCount} published</span></div>
       <p className="micro-note">Member submissions are reviewed before they become visible to everyone. Never post passwords, bank details, identity documents or another person's private information.</p>
