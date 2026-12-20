@@ -8,12 +8,13 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.webkit.JavascriptInterface
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.core.app.ActivityCompat
-import androidx.core.content.ContextCompat
 import android.content.pm.PackageManager
+import com.google.firebase.messaging.FirebaseMessaging
 
 class MainActivity : Activity() {
     private lateinit var webView: WebView
@@ -21,12 +22,16 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         requestCallPermissions()
+        FirebaseMessaging.getInstance().token.addOnSuccessListener { token ->
+            getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString(FCM_TOKEN, token).apply()
+        }
         webView = WebView(this).apply {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.mediaPlaybackRequiresUserGesture = true
             settings.allowFileAccess = false
             settings.allowContentAccess = false
+            addJavascriptInterface(NativeBridge(), "ConnectNative")
             webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                     val uri = request.url
@@ -41,6 +46,12 @@ class MainActivity : Activity() {
         }
         setContentView(webView)
         loadConnect(intent)
+    }
+
+    private inner class NativeBridge {
+        @JavascriptInterface
+        fun getFcmToken(): String =
+            getSharedPreferences(PREFS, MODE_PRIVATE).getString(FCM_TOKEN, "").orEmpty()
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -82,6 +93,8 @@ class MainActivity : Activity() {
     companion object {
         private const val CONNECT_HOST = "banjara-connect-public.vercel.app"
         private const val CONNECT_URL = "https://banjara-connect-public.vercel.app"
+        private const val PREFS = "connect_native"
+        private const val FCM_TOKEN = "fcm_token"
         const val EXTRA_INCOMING_CALL_ID = "incoming_call_id"
         private const val REQUEST_NOTIFICATIONS = 1001
     }
