@@ -4302,6 +4302,85 @@ export function ReportPage() {
   return <section className="page-stack page-stack--narrow"><PageHeading eyebrow="HELP KEEP THE CIRCLE KIND" title="Report a concern" description="Send a report about a post, comment or profile." /><form className="form-stack" onSubmit={submit}><label className="field"><span className="field__label">Report target</span><select className="field__control" value={targetType} onChange={(event) => setTargetType(event.target.value)} required><option value="" disabled>Select a target</option><option value="post">Post</option><option value="comment">Comment</option><option value="user">Profile</option></select></label><Input label={`${targetLabel} ID`} value={targetId} onChange={(event) => setTargetId(event.target.value)} required disabled={targetType === 'user' && Boolean(reportParams.get('id'))} /><label className="field"><span className="field__label">Reason</span><select className="field__control" value={reason} onChange={(event) => setReason(event.target.value)} required><option value="" disabled>Select a reason</option><option value="harassment">Harassment</option><option value="hate">Hate or discrimination</option><option value="spam">Spam or scam</option><option value="safety">Safety concern</option><option value="impersonation">Impersonation</option><option value="other">Other</option></select></label><label className="field"><span className="field__label">A few details</span><textarea className="field__control field__textarea" value={details} onChange={(event) => setDetails(event.target.value)} placeholder="Add context" maxLength={1000} /></label>{error && <p className="field__error" role="alert">{error}</p>}{submitted && <p className="micro-note" role="status">Report submitted for moderator review.</p>}<Button type="submit" disabled={isSubmitting || !targetId.trim()}>{isSubmitting ? 'Submitting…' : 'Submit report'} <ArrowRight size={16} /></Button></form></section>
 }
 
+export function AdminReportsPage() {
+  const { session } = useAuth()
+  const [isAdmin, setIsAdmin] = useState<boolean | null>(null)
+  const [reports, setReports] = useState<Array<{
+    id: string
+    reporter_id: string
+    reported_user_id: string | null
+    post_id: string | null
+    comment_id: string | null
+    group_id: string | null
+    group_message_id: string | null
+    reason: string
+    details: string | null
+    status: string
+    created_at: string
+    resolved_at: string | null
+  }>>([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [savingId, setSavingId] = useState('')
+  const [error, setError] = useState('')
+
+  async function loadReports() {
+    const { data, error: loadError } = await supabase.rpc('load_admin_reports', { p_limit: 100, p_offset: 0 })
+    if (loadError) throw loadError
+    setReports((data ?? []) as typeof reports)
+  }
+
+  useEffect(() => {
+    let active = true
+    async function initialize() {
+      if (!session?.user.id) {
+        if (active) { setIsAdmin(false); setIsLoading(false) }
+        return
+      }
+      try {
+        const { data, error: profileError } = await supabase.from('profiles')
+          .select('is_admin').eq('id', session.user.id).maybeSingle()
+        if (profileError) throw profileError
+        const allowed = data?.is_admin === true
+        if (!active) return
+        setIsAdmin(allowed)
+        if (allowed) await loadReports()
+      } catch (caught) {
+        if (active) setError(userFacingError(caught, 'Could not load moderator tools.'))
+      } finally {
+        if (active) setIsLoading(false)
+      }
+    }
+    void initialize()
+    return () => { active = false }
+  }, [session?.user.id])
+
+  async function updateStatus(reportId: string, status: 'reviewing' | 'resolved' | 'dismissed') {
+    if (savingId) return
+    setSavingId(reportId)
+    setError('')
+    try {
+      const { error: updateError } = await supabase.rpc('update_admin_report', {
+        p_report_id: reportId,
+        p_status: status,
+      })
+      if (updateError) throw updateError
+      await loadReports()
+    } catch (caught) {
+      setError(userFacingError(caught, 'Could not update this report.'))
+    } finally {
+      setSavingId('')
+    }
+  }
+
+  if (isLoading) return <Loading label="Loading moderator tools…" />
+  if (!isAdmin) return <section className="page-stack page-stack--narrow"><PageHeading eyebrow="MODERATOR TOOLS" title="Administrator access required" description="This page is available only to an approved Connect administrator." /></section>
+
+  return <section className="page-stack page-stack--narrow"><PageHeading eyebrow="COMMUNITY SAFETY" title="Moderation queue" description="Review reports submitted by community members. AI suggestions are not enforcement decisions." /><div className="section-heading"><strong>{reports.length} reports</strong><Button variant="quiet" onClick={() => { setIsLoading(true); void loadReports().catch((caught) => setError(userFacingError(caught, 'Could not refresh reports.'))).finally(() => setIsLoading(false)) }}>Refresh</Button></div>{error && <p className="field__error" role="alert">{error}</p>}{reports.length === 0 ? <EmptyState title="No reports to review" description="New community reports will appear here." /> : reports.map((report) => {
+    const target = report.reported_user_id ? 'Profile' : report.post_id ? 'Post' : report.comment_id ? 'Comment' : report.group_message_id ? 'Group message' : 'Community'
+    return <article className="community-group-member-row" key={report.id}><div className="community-group-member-row__content"><strong>{target} report</strong><span className="micro-note">{report.reason} · {report.status} · {new Date(report.created_at).toLocaleString()}</span>{report.details && <p>{report.details}</p>}<span className="micro-note">Report ID: {report.id}</span>{report.reported_user_id && <span className="micro-note">Reported profile: {report.reported_user_id}</span>}</div><div className="community-group-member-row__actions">{report.status === 'open' && <Button size="sm" variant="outline" disabled={savingId === report.id} onClick={() => void updateStatus(report.id, 'reviewing')}>Review</Button>}{report.status !== 'resolved' && report.status !== 'dismissed' && <><Button size="sm" disabled={savingId === report.id} onClick={() => void updateStatus(report.id, 'resolved')}>Resolve</Button><Button size="sm" variant="quiet" disabled={savingId === report.id} onClick={() => void updateStatus(report.id, 'dismissed')}>Dismiss</Button></>}</div></article>
+  })}</section>
+}
+
 export function DeleteAccountPage() {
   const navigate = useNavigate()
   const [confirmation, setConfirmation] = useState('')
