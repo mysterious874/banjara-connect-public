@@ -16,4 +16,8 @@ test('moderation queue is routed and protected by database admin checks', () => 
   assert.match(migration, /where id = auth\.uid\(\) and is_admin = true/gi)
   assert.match(migration, /revoke all on function public\.load_admin_reports/i)
   assert.match(migration, /grant execute on function public\.load_admin_reports\(integer, integer\) to authenticated/i)
+  const hardening = fs.readFileSync(path.join(root, 'supabase/migrations/20261220060359_harden_report_rls_and_use_invoker_functions.sql'), 'utf8')
+  assert.match(hardening, /security invoker/i)
+  assert.match(hardening, /create policy reports_select_admin/i)
+  assert.match(hardening, /create policy reports_update_admin/i)
 })
