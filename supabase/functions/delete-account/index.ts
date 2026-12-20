@@ -71,8 +71,10 @@ Deno.serve(async (request: Request) => {
   if (!authorization?.startsWith("Bearer ")) return json({ error: "Authentication is required." }, 401);
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
-  const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
-  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const publishableKeys = JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS") ?? "{}");
+  const secretKeys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}");
+  const anonKey = publishableKeys.default ?? Deno.env.get("SUPABASE_ANON_KEY");
+  const serviceRoleKey = secretKeys.default ?? Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!supabaseUrl || !anonKey || !serviceRoleKey) {
     console.error("Account deletion is missing required Supabase environment configuration.");
     return json({ error: "Account deletion is temporarily unavailable." }, 503);
