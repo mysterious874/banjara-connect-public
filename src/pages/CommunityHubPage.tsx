@@ -201,7 +201,7 @@ export function CommunityHubPage() {
           {resource.starts_at && <small>{formatDate(resource.starts_at)}</small>}
           {resource.external_url && <small><a href={resource.external_url} target="_blank" rel="noopener noreferrer">Open link <ExternalLink size={13} /></a></small>}
           <small>Shared {formatDate(resource.created_at)}</small>
-          {isAdmin && resource.status === 'pending' && <div className="dialog-copy__actions"><Button size="small" onClick={() => void moderate(resource.id, 'published')}>Approve</Button><Button size="small" variant="quiet" onClick={() => void moderate(resource.id, 'rejected')}>Reject</Button></div>}
+          {isAdmin && resource.status === 'pending' && <div className="dialog-copy__actions"><Button  onClick={() => void moderate(resource.id, 'published')}>Approve</Button><Button variant="quiet" onClick={() => void moderate(resource.id, 'rejected')}>Reject</Button></div>}
         </div>
       </article>)}
     </div>}
