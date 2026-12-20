@@ -35,8 +35,6 @@ const AboutPage = lazy(() => import('./pages/Pages').then(({ AboutPage }) => ({ 
 const DeveloperPage = lazy(() => import('./pages/DeveloperPage').then(({ DeveloperPage }) => ({ default: DeveloperPage })))
 const NotFoundPage = lazy(() => import('./pages/Pages').then(({ NotFoundPage }) => ({ default: NotFoundPage })))
 
-// Warm route modules after the first screen paints so tab changes do not
-// trigger a fresh Suspense/loading screen. Network work runs in the background.
 function useWarmRouteModules() {
   useEffect(() => {
     let cancelled = false
@@ -71,9 +69,6 @@ class AppErrorBoundary extends Component<{ children: ReactNode }, { error: Error
   componentDidCatch(error: Error, _info: ErrorInfo) {
     console.error('Banjara Connect failed to render:', error)
 
-    // A previous PWA build can remain in the service-worker cache after a rollback.
-    // Recover once automatically from stale cached JavaScript instead of trapping
-    // the user on the error screen.
     const message = error?.message || ''
     const looksLikeStaleBuild =
       /dynamically imported module|loading chunk|failed to fetch|importing a module script|module script/i.test(message)
@@ -133,8 +128,6 @@ export default function App() {
     return window.sessionStorage.getItem('connect-startup-intro-seen') !== '1'
   })
 
-  // Warm the main app route bundle during the intro so the first navigation
-  // does not have to wait for the large shared Pages module to download.
   useEffect(() => {
     let timeoutId: number | undefined
     let idleId: number | undefined
@@ -170,10 +163,14 @@ export default function App() {
 
   useEffect(() => {
     const applyTheme = () => {
-      const saved = window.localStorage.getItem('banjara-theme') || 'dark'
-      const dark = saved === 'dark' || (saved === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+      const saved = window.localStorage.getItem('banjara-theme') || 'light'
+      const resolved = saved === 'system'
+        ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+        : saved
       document.documentElement.dataset.theme = saved
-      document.documentElement.classList.toggle('theme-dark', dark)
+      document.documentElement.classList.toggle('theme-light', resolved === 'light')
+      document.documentElement.classList.toggle('theme-dark', resolved === 'dark')
+      document.documentElement.style.colorScheme = resolved
     }
     applyTheme()
     const media = window.matchMedia('(prefers-color-scheme: dark)')
@@ -184,7 +181,6 @@ export default function App() {
       window.removeEventListener('banjara-theme-change', applyTheme)
     }
   }, [])
-
 
   if (showStartupIntro) {
     return (
@@ -232,9 +228,8 @@ export default function App() {
             <Route path="settings/delete-account" element={<DeleteAccountPage />} />
             <Route path="about" element={<AboutPage />} />
             <Route path="about/developer" element={<DeveloperPage />} />
+            <Route path="*" element={<NotFoundPage />} />
           </Route>
-          <Route path="/404" element={<NotFoundPage />} />
-          <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Suspense>
     </AppErrorBoundary>
