@@ -133,10 +133,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setOnlineUserIds(onlineIds)
       setActiveUserIds(activeIds)
     }
-    channel.on('presence', { event: 'sync' }, sync)
-    channel.on('presence', { event: 'join' }, sync)
-    channel.on('presence', { event: 'leave' }, sync)
-
     const track = async () => {
       if (!navigator.onLine) {
         try { await channel.untrack() } catch { /* already disconnected */ }
@@ -166,6 +162,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       })
     }
     const handleBeforeUnload = () => { void channel.untrack() }
+
+    channel.on('presence', { event: 'sync' }, sync)
+    channel.on('presence', { event: 'join' }, sync)
+    channel.on('presence', { event: 'leave' }, sync)
 
     channel.subscribe(async (status) => {
       if (status === 'SUBSCRIBED') await track()
@@ -256,7 +256,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   async function signOut() {
-    await unregisterPushNotifications()
+    // Push cleanup is best-effort. A stale subscription must never trap the user
+    // in an active session when the network or push endpoint is unavailable.
+    try {
+      await unregisterPushNotifications()
+    } catch (error) {
+      console.warn('Could not unregister push notifications during sign-out:', error)
+    }
     return supabase.auth.signOut()
   }
 
