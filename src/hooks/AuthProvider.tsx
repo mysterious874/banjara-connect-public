@@ -50,6 +50,9 @@ type AuthContextValue = {
   profileError: string | null
   onlineUserIds: Set<string>
   activeUserIds: Set<string>
+  hideActivityStatus: boolean
+  isPrivacySettingsLoading: boolean
+  refreshPrivacySettings: () => Promise<boolean>
   refreshProfile: () => Promise<ProfileRecord | null>
   updateProfile: (updates: ProfileUpdate) => Promise<{ data: ProfileRecord | null; error: string | null }>
   signOut: () => Promise<{ error: AuthError | null }>
@@ -66,6 +69,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [profileError, setProfileError] = useState<string | null>(null)
   const [onlineUserIds, setOnlineUserIds] = useState<Set<string>>(new Set())
   const [activeUserIds, setActiveUserIds] = useState<Set<string>>(new Set())
+  const [hideActivityStatus, setHideActivityStatus] = useState(true)
+  const [isPrivacySettingsLoading, setIsPrivacySettingsLoading] = useState(true)
 
   useEffect(() => {
     let active = true
@@ -106,10 +111,74 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const user = session?.user
 
+  async function refreshPrivacySettings() {
+    if (!user?.id) return false
+    const { data, error } = await supabase.from('user_privacy_settings')
+      .select('hide_activity_status').eq('user_id', user.id).maybeSingle()
+    if (error) {
+      console.warn('Could not refresh privacy settings:', error)
+      setHideActivityStatus(true)
+      return false
+    }
+    if (data) {
+      setHideActivityStatus(Boolean(data.hide_activity_status))
+      return true
+    }
+    const { data: created, error: createError } = await supabase.from('user_privacy_settings')
+      .upsert({ user_id: user.id, hide_activity_status: false }, { onConflict: 'user_id' })
+      .select('hide_activity_status').single()
+    if (createError) {
+      console.warn('Could not initialize privacy settings:', createError)
+      setHideActivityStatus(true)
+      return false
+    }
+    setHideActivityStatus(Boolean(created.hide_activity_status))
+    return true
+  }
+
+  useEffect(() => {
+    let active = true
+    if (!user?.id) {
+      setHideActivityStatus(false)
+      setIsPrivacySettingsLoading(false)
+      return () => { active = false }
+    }
+    setIsPrivacySettingsLoading(true)
+    void (async () => {
+      const { data, error } = await supabase.from('user_privacy_settings')
+        .select('hide_activity_status').eq('user_id', user.id).maybeSingle()
+      if (error) {
+        if (active) {
+          console.warn('Could not load privacy settings:', error)
+          setHideActivityStatus(true)
+          setIsPrivacySettingsLoading(false)
+        }
+        return
+      }
+      if (data) {
+        if (active) setHideActivityStatus(Boolean(data.hide_activity_status))
+      } else {
+        const { data: created, error: createError } = await supabase.from('user_privacy_settings')
+          .upsert({ user_id: user.id, hide_activity_status: false }, { onConflict: 'user_id' })
+          .select('hide_activity_status').single()
+        if (createError) {
+          if (active) {
+            console.warn('Could not initialize privacy settings:', createError)
+            setHideActivityStatus(true)
+          }
+        } else if (active) {
+          setHideActivityStatus(Boolean(created.hide_activity_status))
+        }
+      }
+      if (active) setIsPrivacySettingsLoading(false)
+    })()
+    return () => { active = false }
+  }, [user?.id])
+
   // App-wide presence: internet ON keeps the user online even when the app is backgrounded.
   // The presence payload separately tells us whether the app is currently visible.
   useEffect(() => {
-    if (!user?.id) {
+    if (!user?.id || isPrivacySettingsLoading || hideActivityStatus) {
       setOnlineUserIds(new Set())
       setActiveUserIds(new Set())
       return
@@ -186,7 +255,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setOnlineUserIds(new Set())
       setActiveUserIds(new Set())
     }
-  }, [user?.id])
+  }, [user?.id, hideActivityStatus, isPrivacySettingsLoading])
 
   useEffect(() => {
     let active = true
@@ -266,7 +335,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return supabase.auth.signOut()
   }
 
-  return <AuthContext.Provider value={{ session, isLoading, initializationError, profile, isProfileLoading, profileError, onlineUserIds, activeUserIds, refreshProfile, updateProfile, signOut }}>{children}</AuthContext.Provider>
+  return <AuthContext.Provider value={{ session, isLoading, initializationError, profile, isProfileLoading, profileError, onlineUserIds, activeUserIds, hideActivityStatus, isPrivacySettingsLoading, refreshPrivacySettings, refreshProfile, updateProfile, signOut }}>{children}</AuthContext.Provider>
 }
 
 export function useAuth() {
