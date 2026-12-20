@@ -130,29 +130,6 @@ export default function App() {
   })
 
   useEffect(() => {
-    let timeoutId: number | undefined
-    let idleId: number | undefined
-    let cancelled = false
-    const win = window as Window & {
-      requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number
-      cancelIdleCallback?: (handle: number) => void
-    }
-    const preload = () => {
-      if (!cancelled) void import('./pages/Pages').catch(() => {})
-    }
-    if (win.requestIdleCallback) {
-      idleId = win.requestIdleCallback(preload, { timeout: 1200 })
-    } else {
-      timeoutId = window.setTimeout(preload, 800)
-    }
-    return () => {
-      cancelled = true
-      if (idleId !== undefined) win.cancelIdleCallback?.(idleId)
-      if (timeoutId !== undefined) window.clearTimeout(timeoutId)
-    }
-  }, [])
-
-  useEffect(() => {
     if (!showStartupIntro) return
     const timer = window.setTimeout(() => {
       window.sessionStorage.setItem('connect-startup-intro-seen', '1')
@@ -161,27 +138,6 @@ export default function App() {
     }, 4000)
     return () => window.clearTimeout(timer)
   }, [navigate, showStartupIntro])
-
-  useEffect(() => {
-    const applyTheme = () => {
-      const saved = window.localStorage.getItem('banjara-theme') || 'light'
-      const resolved = saved === 'system'
-        ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
-        : saved
-      document.documentElement.dataset.theme = saved
-      document.documentElement.classList.toggle('theme-light', resolved === 'light')
-      document.documentElement.classList.toggle('theme-dark', resolved === 'dark')
-      document.documentElement.style.colorScheme = resolved
-    }
-    applyTheme()
-    const media = window.matchMedia('(prefers-color-scheme: dark)')
-    media.addEventListener?.('change', applyTheme)
-    window.addEventListener('banjara-theme-change', applyTheme)
-    return () => {
-      media.removeEventListener?.('change', applyTheme)
-      window.removeEventListener('banjara-theme-change', applyTheme)
-    }
-  }, [])
 
   if (showStartupIntro) {
     return (
