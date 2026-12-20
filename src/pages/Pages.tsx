@@ -347,7 +347,7 @@ export function CommunityPage() {
   }, [session?.user.id, groups.map((group) => group.id).join(',')])
 
   return <section className="page-stack page-stack--narrow">
-    <PageHeading eyebrow="SHARED STORIES, SHARED ROOTS" title="Community" description="Your community feed only shows posts from groups you have joined." />
+    <PageHeading eyebrow="SHARED STORIES, SHARED ROOTS" title="Community" description="Your community feed only shows posts from groups you have joined." action={<Button to="/community-hub" variant="outline">Community resources <ArrowRight size={16} /></Button>} />
 
     <div className="community-groups-head">
       <div><span className="eyebrow">YOUR COMMUNITIES</span><h2>Groups</h2></div>
