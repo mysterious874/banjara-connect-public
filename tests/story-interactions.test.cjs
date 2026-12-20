@@ -16,12 +16,12 @@ test('story likes use the authenticated RPC instead of inserting notification ro
   assert.match(handler, /if \(notificationId\)/)
 })
 
-test('story view upserts do not require an UPDATE policy for duplicate views', () => {
+test('story views upsert against the story and viewer pair', () => {
   const storyData = fs.readFileSync(path.join(root, 'src/utils/storyData.ts'), 'utf8')
   const start = storyData.indexOf('export async function recordStoryView')
   const end = storyData.indexOf('export async function loadStoryViewers', start)
   assert.ok(start >= 0 && end > start)
-  assert.match(storyData.slice(start, end), /ignoreDuplicates:\s*true/)
+  assert.match(storyData.slice(start, end), /onConflict: 'story_id,viewer_id'/)
 })
 
 test('push and story-like migration provisions the schema used by the active app', () => {
