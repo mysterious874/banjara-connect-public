@@ -1,23 +1,26 @@
 # Connect Android calling shell
 
-This is a separate native Android application shell. It does not replace the production PWA.
+This is a separate native Android application shell. It does not replace or deploy over the production Connect PWA.
 
-## Requirements
+## Build prerequisites
 - Android Studio Ladybug or newer
-- JDK 17
-- Android SDK 35
-- A Firebase project with Android app package `com.banjaraconnect.app`
-- Place Firebase's `google-services.json` in `android/app/` (never commit this file)
-- Configure Firebase Cloud Messaging credentials in the server environment before enabling native call delivery.
+- JDK 17 and Android SDK 35
+- Firebase project with Android app package `com.banjaraconnect.app`
 
-## Build
-Open the `android` directory in Android Studio and sync Gradle. Build the debug APK after adding the Firebase configuration.
+## Local build
+Open the `android` directory in Android Studio and sync Gradle. A debug build can compile before Firebase setup. To receive FCM messages, download the Firebase Android configuration and place it at `android/app/google-services.json`. That file is intentionally git-ignored and must not be committed.
 
-## Calling integration status
-- Native high-importance incoming-call notification channel: scaffolded.
-- Full-screen incoming-call activity and local looping ringtone: scaffolded.
-- FCM receiver: scaffolded; expects a data message with `type=incoming_call`, `call_id`, `caller_name`, and optional `call_type`.
-- Accept/reject API wiring, authenticated FCM token registration, and server-side FCM dispatch are not enabled yet. They must be connected to the existing Supabase call lifecycle before this app can receive real Connect calls.
-- Android 13+ notification permission must be granted. Full-screen intent behavior is subject to Android/OEM restrictions.
+## Incoming call implementation status
+- FCM data-message receiver for `type=incoming_call`.
+- Posts a high-importance call notification with a full-screen intent and heads-up fallback; it does not directly launch an Activity from the background.
+- A local looping ringtone service starts only when Android opens the incoming-call screen.
+- Android 13+ notification permission must be granted. Full-screen intent access and background behavior remain subject to Android/OEM policy.
+- The visible screen currently offers Open Connect and Dismiss only. It does not pretend to accept or decline a call.
 
-Do not distribute this shell as a working calling client until the remaining integration and device tests are complete.
+## Not production-ready
+- No authenticated FCM token registration with Supabase.
+- No server-side FCM dispatch from the existing call lifecycle.
+- No authenticated accept/reject call RPC wiring or native in-call audio/video UI.
+- No Firebase project credentials or device test are included.
+
+Do not distribute this shell as a working native calling client until these integrations are completed and tested on real Android devices.
