@@ -31,6 +31,7 @@ const ChangePasswordPage = lazy(() => import('./pages/Pages').then(({ ChangePass
 const BlockedUsersPage = lazy(() => import('./pages/Pages').then(({ BlockedUsersPage }) => ({ default: BlockedUsersPage })))
 const ReportPage = lazy(() => import('./pages/Pages').then(({ ReportPage }) => ({ default: ReportPage })))
 const DeleteAccountPage = lazy(() => import('./pages/Pages').then(({ DeleteAccountPage }) => ({ default: DeleteAccountPage })))
+const AdminReportsPage = lazy(() => import('./pages/Pages').then(({ AdminReportsPage }) => ({ default: AdminReportsPage })))
 const AboutPage = lazy(() => import('./pages/Pages').then(({ AboutPage }) => ({ default: AboutPage })))
 const DeveloperPage = lazy(() => import('./pages/DeveloperPage').then(({ DeveloperPage }) => ({ default: DeveloperPage })))
 const NotFoundPage = lazy(() => import('./pages/Pages').then(({ NotFoundPage }) => ({ default: NotFoundPage })))
@@ -226,6 +227,7 @@ export default function App() {
             <Route path="settings/blocked" element={<BlockedUsersPage />} />
             <Route path="report" element={<ReportPage />} />
             <Route path="settings/delete-account" element={<DeleteAccountPage />} />
+            <Route path="admin/reports" element={<AdminReportsPage />} />
             <Route path="about" element={<AboutPage />} />
             <Route path="about/developer" element={<DeveloperPage />} />
             <Route path="*" element={<NotFoundPage />} />
