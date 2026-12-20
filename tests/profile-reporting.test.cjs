@@ -21,4 +21,8 @@ test('profile report migration enforces authentication, non-self reporting and d
   assert.match(migration, /r\.status in \('open', 'reviewing'\)/i)
   assert.match(migration, /revoke all on function public\.report_user/i)
   assert.match(migration, /grant execute on function public\.report_user\(uuid, text, text\) to authenticated/i)
+  const hardening = read('supabase/migrations/20261220060359_harden_report_rls_and_use_invoker_functions.sql')
+  assert.match(hardening, /security invoker/i)
+  assert.match(hardening, /reports_insert_profile_own/i)
+  assert.match(hardening, /reports_one_open_profile_report_per_reporter/i)
 })
