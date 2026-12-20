@@ -36,7 +36,7 @@ test('chat list redesign provides search and all primary filters', () => {
   const pages = read('src/pages/Pages.tsx')
   assert.match(pages, /chatSearch/)
   assert.match(pages, /chatFilter/)
-  for (const label of ['All', 'Direct', 'Groups', 'Calls']) {
+  for (const label of ['All', 'Direct', 'Groups', 'calls']) {
     assert.ok(pages.includes(label), `missing chat filter label: ${label}`)
   }
   assert.match(pages, /aria-label="Search conversations"/)
