@@ -25,6 +25,7 @@ test('community hub supports events, jobs, education, business and help requests
 test('community resource migration restricts visibility and moderation with RLS', () => {
   const migration = read('supabase/migrations/20261220093215_community_platform_hub.sql')
   const grants = read('supabase/migrations/20261220093314_harden_community_resource_column_grants.sql')
+  const moderation = read('supabase/migrations/20261220093505_tighten_community_resource_moderation.sql')
   assert.match(migration, /enable row level security/i)
   assert.match(migration, /status = 'published'/)
   assert.match(migration, /user_id = \(select auth\.uid\(\)\)/)
