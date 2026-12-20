@@ -18,6 +18,8 @@ permissions:
 jobs:
   debug-build:
     runs-on: ubuntu-latest
+    env:
+      ANDROID_GOOGLE_SERVICES_JSON: ${{ secrets.ANDROID_GOOGLE_SERVICES_JSON }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -33,10 +35,8 @@ jobs:
         with:
           gradle-version: "8.9"
       - name: Configure Firebase
-        if: ${{ secrets.ANDROID_GOOGLE_SERVICES_JSON != '' }}
+        if: ${{ env.ANDROID_GOOGLE_SERVICES_JSON != '' }}
         working-directory: android
-        env:
-          ANDROID_GOOGLE_SERVICES_JSON: ${{ secrets.ANDROID_GOOGLE_SERVICES_JSON }}
         run: |
           printf '%s' "$ANDROID_GOOGLE_SERVICES_JSON" > app/google-services.json
       - name: Compile debug APK
