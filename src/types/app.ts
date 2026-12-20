@@ -29,6 +29,7 @@ export type ProfileRecord = {
   bio: string | null
   location: string | null
   is_verified: boolean
+  is_admin?: boolean
 }
 
 export type ProfileUpdate = Partial<Pick<ProfileRecord, 'username' | 'display_name' | 'avatar_url' | 'bio' | 'location'>>
