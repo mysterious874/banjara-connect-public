@@ -69,6 +69,7 @@ export function CommunityHubPage() {
   async function loadResources() {
     if (!session?.user.id) {
       setResources([])
+      setIsAdmin(false)
       setIsLoading(false)
       return
     }
