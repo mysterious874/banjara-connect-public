@@ -55,6 +55,7 @@ The Android project lives under `android/` on `feat/native-android-calling`, not
 - `src/sw.ts` is the custom service worker.
 - `vercel.json` provides SPA route rewrites for Vercel.
 - The repository health workflow runs `npm ci` and `npm run build` on the main, production, and cleanup branches.
+- The legacy AI auto-fix workflow that could push generated patches directly to `main` has been removed; code changes should go through reviewed commits and the health workflow.
 
 ## 5. Cleanup decisions
 
