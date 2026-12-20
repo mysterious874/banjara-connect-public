@@ -110,8 +110,8 @@ export function SignupPage() {
       setError('Username must be 3–30 characters using only letters, numbers, underscores, or hyphens.')
       return
     }
-    if (password.length < 6) {
-      setError('Password must be at least 6 characters long.')
+    if (password.length < 8) {
+      setError('Password must be at least 8 characters long.')
       return
     }
     if (password !== confirmPassword) {
@@ -164,6 +164,6 @@ export function SignupPage() {
     }
   }
 
-  return <main className="auth-page"><div className="auth-page__brand"><BrandLockup /></div><div className="auth-card"><span className="eyebrow">JOIN THE COMMUNITY</span><h1>Create your account.</h1><p className="auth-card__intro">Choose a unique username and password for Connect.</p><form className="form-stack" onSubmit={submit}><Input label="Username" type="text" autoComplete="username" placeholder="Choose a username" value={username} onChange={(event) => setUsername(event.target.value)} minLength={3} maxLength={30} required /><span className="micro-note">3–30 characters · letters, numbers and underscores only</span><Input label="Password" type="password" autoComplete="new-password" placeholder="Create a password" minLength={6} value={password} onChange={(event) => setPassword(event.target.value)} required showPasswordToggle /><Input label="Confirm password" type="password" autoComplete="new-password" placeholder="Re-enter your password" minLength={6} value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} required showPasswordToggle />{error && <p className="field__error" role="alert">{error}</p>}<Button type="submit" disabled={isSubmitting}>{isSubmitting ? 'Creating account…' : 'Create account'} {!isSubmitting && <ArrowRight size={17} />}</Button></form><div className="auth-card__divider"><span>ALREADY A MEMBER?</span></div><Button to="/login" variant="outline" className="button--full">Back to sign in</Button></div></main>
+  return <main className="auth-page"><div className="auth-page__brand"><BrandLockup /></div><div className="auth-card"><span className="eyebrow">JOIN THE COMMUNITY</span><h1>Create your account.</h1><p className="auth-card__intro">Choose a unique username and password for Connect.</p><form className="form-stack" onSubmit={submit}><Input label="Username" type="text" autoComplete="username" placeholder="Choose a username" value={username} onChange={(event) => setUsername(event.target.value)} minLength={3} maxLength={30} required /><span className="micro-note">3–30 characters · letters, numbers and underscores only</span><Input label="Password" type="password" autoComplete="new-password" placeholder="Create a password" minLength={8} value={password} onChange={(event) => setPassword(event.target.value)} required showPasswordToggle /><Input label="Confirm password" type="password" autoComplete="new-password" placeholder="Re-enter your password" minLength={8} value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} required showPasswordToggle />{error && <p className="field__error" role="alert">{error}</p>}<Button type="submit" disabled={isSubmitting}>{isSubmitting ? 'Creating account…' : 'Create account'} {!isSubmitting && <ArrowRight size={17} />}</Button></form><div className="auth-card__divider"><span>ALREADY A MEMBER?</span></div><Button to="/login" variant="outline" className="button--full">Back to sign in</Button></div></main>
 }
 
