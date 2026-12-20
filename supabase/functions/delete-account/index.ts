@@ -92,6 +92,17 @@ Deno.serve(async (request: Request) => {
   });
 
   try {
+    const { data: profile, error: profileError } = await admin.from("profiles")
+      .select("is_admin").eq("id", user.id).maybeSingle();
+    if (profileError) throw profileError;
+    if (profile?.is_admin) {
+      const { count, error: adminCountError } = await admin.from("profiles")
+        .select("id", { count: "exact", head: true }).eq("is_admin", true);
+      if (adminCountError) throw adminCountError;
+      if ((count ?? 0) <= 1) {
+        return json({ error: "Transfer administrator access to another account before deleting this account." }, 409);
+      }
+    }
     const removedFiles = await removeUserFiles(admin, user.id);
     const { error: deleteError } = await admin.auth.admin.deleteUser(user.id);
     if (deleteError) {
