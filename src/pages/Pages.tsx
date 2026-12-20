@@ -4289,9 +4289,29 @@ export function ReportPage() {
 }
 
 export function DeleteAccountPage() {
-  const [confirmOpen, setConfirmOpen] = useState(false)
-  const { notify } = usePreviewToast()
-  return <section className="page-stack page-stack--narrow"><Button to="/settings" variant="quiet"><ArrowLeft size={16} />Settings</Button><PageHeading eyebrow="ACCOUNT OPTIONS" title="Account deletion" description="Account deletion is not connected to a verified backend flow." /><PreviewNotice>ACCOUNT DELETION IS NOT AVAILABLE</PreviewNotice><div className="warning-panel"><LockKeyhole size={20} /><div><strong>Nothing will be deleted</strong><p>This app uses authenticated accounts, but no verified account-deletion backend is available. This confirmation is visual only.</p></div></div><Button variant="danger" onClick={() => setConfirmOpen(true)}>Preview deletion confirmation</Button><ConfirmationDialog open={confirmOpen} title="Delete preview account?" description="This is only a UI preview. No account or data will be deleted." confirmLabel="Close preview" onClose={() => setConfirmOpen(false)} onConfirm={() => { setConfirmOpen(false); notify('No account was deleted. This is a frontend preview.') }} /></section>
+  const navigate = useNavigate()
+  const [confirmation, setConfirmation] = useState('')
+  const [isDeleting, setIsDeleting] = useState(false)
+  const [error, setError] = useState('')
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (confirmation !== 'DELETE' || isDeleting) return
+    setIsDeleting(true)
+    setError('')
+    try {
+      const { error: deleteError } = await supabase.functions.invoke('delete-account', { method: 'POST' })
+      if (deleteError) throw deleteError
+      await supabase.auth.signOut({ scope: 'local' })
+      navigate('/login', { replace: true })
+    } catch (caught) {
+      setError(userFacingError(caught, 'Could not delete your account. Please try again or contact support.'))
+    } finally {
+      setIsDeleting(false)
+    }
+  }
+
+  return <section className="page-stack page-stack--narrow"><Button to="/settings" variant="quiet"><ArrowLeft size={16} />Settings</Button><PageHeading eyebrow="ACCOUNT OPTIONS" title="Delete account" description="Permanently delete your account and the content and media owned by it." /><div className="warning-panel"><LockKeyhole size={20} /><div><strong>This action cannot be undone</strong><p>Your profile, posts, stories, messages, group memberships and uploaded media will be deleted. Groups created by this account will also be removed.</p></div></div><form className="form-stack" onSubmit={submit}><label className="field"><span className="field__label">Type DELETE to confirm</span><input className="field__control" type="text" value={confirmation} onChange={(event) => setConfirmation(event.target.value)} autoComplete="off" spellCheck={false} required /></label>{error && <p className="field__error" role="alert">{error}</p>}<Button type="submit" variant="danger" disabled={isDeleting || confirmation !== 'DELETE'}>{isDeleting ? 'Deleting account…' : 'Delete my account permanently'}</Button></form></section>
 }
 
 export function AboutPage() {
