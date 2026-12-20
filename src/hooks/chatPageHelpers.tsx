@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 
-function renderChatMessageContent(content: string) {
+export function renderChatMessageContent(content: string) {
   return content.split('\n').map((line, index, lines) => {
     const postMatch = line.trim().match(/^\/posts\/([0-9a-f-]+)$/i)
     const storyMatch = line.trim().match(/^\/stories(?:\?story=([0-9a-f-]+))?$/i)
@@ -14,7 +14,7 @@ function renderChatMessageContent(content: string) {
   })
 }
 
-function useChatKeyboardViewportLock() {
+export function useChatKeyboardViewportLock() {
   useEffect(() => {
     if (window.innerWidth > 799) return
     const root = document.documentElement
