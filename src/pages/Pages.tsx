@@ -32,6 +32,7 @@ import { getCached, invalidateCache, setCached } from '../utils/performanceCache
 import { CallInviteControls } from '../components/calling/CallInviteControls'
 
 import { renderChatMessageContent, useChatKeyboardViewportLock } from '../hooks/chatPageHelpers'
+import { readDeletedChatTimestamps, readMutedChatIds, persistChatListPreference } from '../utils/chatListPreferences'
 
 function PageHeading({ eyebrow, title, description, action }: { eyebrow?: string; title: string; description?: string; action?: ReactNode }) {
   return <div className="page-heading"><div>{eyebrow && <span className="eyebrow">{eyebrow}</span>}<h1>{title}</h1>{description && <p>{description}</p>}</div>{action}</div>
@@ -1851,42 +1852,7 @@ export function CallsPage() {
   )
 }
 
-function readDeletedChatTimestamps(userId: string | undefined): Record<string, string> {
-  if (!userId) return {}
-  try {
-    const stored = window.localStorage.getItem(`banjara-chat-deleted-${userId}`)
-    if (!stored) return {}
-    const parsed: unknown = JSON.parse(stored)
-    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-      return Object.fromEntries(Object.entries(parsed).filter((entry): entry is [string, string] => typeof entry[1] === 'string'))
-    }
-  } catch {
-    return {}
-  }
-  return {}
-}
 
-function readMutedChatIds(userId: string | undefined): string[] {
-  if (!userId) return []
-  try {
-    const stored = window.localStorage.getItem(`banjara-chat-muted-${userId}`)
-    if (!stored) return []
-    const parsed: unknown = JSON.parse(stored)
-    return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === 'string') : []
-  } catch {
-    return []
-  }
-}
-
-function persistChatListPreference(userId: string | undefined, preference: 'deleted' | 'muted', value: unknown) {
-  if (!userId) return false
-  try {
-    window.localStorage.setItem(`banjara-chat-${preference}-${userId}`, JSON.stringify(value))
-    return true
-  } catch {
-    return false
-  }
-}
 
 export function ChatListPage() {
   const { session, onlineUserIds, activeUserIds } = useAuth()
