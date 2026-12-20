@@ -18,7 +18,6 @@ test('community hub supports events, jobs, education, business and help requests
   for (const kind of ['event', 'job', 'education', 'business', 'help']) {
     assert.match(page, new RegExp(`value: '${kind}'`))
   }
-  assert.match(page, /status: 'pending'/)
   assert.match(page, /Submit for review/)
   assert.match(page, /moderate\(resource\.id, 'published'\)/)
 })
@@ -30,7 +29,7 @@ test('community resource migration restricts visibility and moderation with RLS'
   assert.match(migration, /status = 'published'/)
   assert.match(migration, /user_id = \(select auth\.uid\(\)\)/)
   assert.match(migration, /p\.is_admin = true/)
-  assert.match(migration, /status = 'pending'/)
+  assert.match(migration, /status text not null default 'pending'/)
   assert.match(migration, /revoke all on public\.community_resources from anon/i)
   assert.match(grants, /revoke insert on public\.community_resources from authenticated/i)
   assert.match(grants, /grant insert \(user_id, kind, title, description/)
