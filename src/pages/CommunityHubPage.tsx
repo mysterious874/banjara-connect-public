@@ -48,9 +48,10 @@ function ResourceIcon({ kind }: { kind: ResourceKind }) {
 }
 
 export function CommunityHubPage() {
-  const { session, profile } = useAuth()
+  const { session } = useAuth()
   const [resources, setResources] = useState<CommunityResource[]>([])
   const [category, setCategory] = useState<ResourceKind | 'all'>('all')
+  const [isAdmin, setIsAdmin] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
   const [isSaving, setIsSaving] = useState(false)
   const [error, setError] = useState('')
@@ -65,8 +66,6 @@ export function CommunityHubPage() {
   const [externalUrl, setExternalUrl] = useState('')
   const [startsAt, setStartsAt] = useState('')
 
-  const isAdmin = profile?.is_admin === true
-
   async function loadResources() {
     if (!session?.user.id) {
       setResources([])
@@ -76,6 +75,9 @@ export function CommunityHubPage() {
     setIsLoading(true)
     setError('')
     try {
+      const { data: roleData, error: roleError } = await supabase.from('profiles').select('is_admin').eq('id', session.user.id).maybeSingle()
+      if (roleError) throw roleError
+      setIsAdmin(roleData?.is_admin === true)
       const { data, error: loadError } = await supabase
         .from('community_resources')
         .select('id,user_id,kind,title,description,city,location_text,organization,external_url,starts_at,status,created_at')
