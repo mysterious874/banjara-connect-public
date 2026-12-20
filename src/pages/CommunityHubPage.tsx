@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { ArrowLeft, ArrowRight, BriefcaseBusiness, CalendarDays, ExternalLink, GraduationCap, HeartHandshake, MapPin, Plus, ShieldCheck, Store } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { Button, EmptyState, ErrorState, Input, Loading } from '../components/ui'
+import { Button, EmptyState, Input, Loading } from '../components/ui'
 import { useAuth } from '../hooks/AuthProvider'
 import { supabase } from '../utils/supabase'
 import { userFacingError } from '../utils/userFacingError'
