@@ -307,6 +307,87 @@ Deno.serve(async (request) => {
     }
     const admin = createClient(supabaseUrl, serviceRoleKey)
     if (requestBody && typeof requestBody === "object" && !Array.isArray(requestBody) &&
+        (requestBody as Record<string, unknown>).event_type === "incoming_call") {
+      const body = requestBody as Record<string, unknown>
+      const callId = body.call_id
+      if (typeof callId !== "string" ||
+          !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(callId)) {
+        throw new RequestError("The call identifier is invalid.", 400)
+      }
+      const { data: call, error: callError } = await admin.from("call_sessions")
+        .select("id,caller_id,recipient_id,group_id,call_type,status")
+        .eq("id", callId)
+        .maybeSingle()
+      if (callError) throw callError
+      if (!call || call.caller_id !== user.id || call.status !== "ringing") {
+        throw new RequestError("The outgoing call was not found.", 404)
+      }
+
+      let recipientIds: string[] = []
+      if (call.group_id) {
+        const { data: members, error: membersError } = await admin.from("community_group_members")
+          .select("user_id").eq("group_id", call.group_id)
+        if (membersError) throw membersError
+        recipientIds = (members ?? []).map((member: { user_id: string }) => member.user_id)
+      } else if (call.recipient_id) {
+        recipientIds = [call.recipient_id]
+      }
+      recipientIds = [...new Set(recipientIds.filter((id) => id !== user.id))]
+      if (!recipientIds.length) return jsonResponse({ sent: 0, failed: 0, duplicates: 0 })
+
+      const { data: sender, error: senderError } = await admin.from("profiles")
+        .select("display_name,username").eq("id", user.id).maybeSingle()
+      if (senderError) throw senderError
+      const senderName = sender?.display_name || sender?.username || "A community member"
+      const { data: subscriptions, error: subscriptionsError } = await admin.from("push_subscriptions")
+        .select("id,user_id,subscription").in("user_id", recipientIds)
+      if (subscriptionsError) throw subscriptionsError
+
+      webpush.setVapidDetails(vapidSubject, vapidPublicKey, vapidPrivateKey)
+      let sent = 0
+      let failed = 0
+      let duplicates = 0
+      await Promise.all((subscriptions ?? []).map(async (subscription: PushSubscriptionRow) => {
+        const claimed = await claimDelivery(admin, call.id, subscription.id)
+        if (!claimed) { duplicates += 1; return }
+        const payload = {
+          type: "incoming_call",
+          title: `${senderName} is calling`,
+          body: call.call_type === "video" ? "Incoming video call" : "Incoming voice call",
+          url: `/calls?incomingCall=${call.id}`,
+          icon: "/banjara-mark.svg",
+          badge: "/banjara-mark.svg",
+          event_id: call.id,
+          tag: `connect:call:${call.id}`,
+          call_type: call.call_type,
+        }
+        const delivered = await sendWithExpiredCleanup(
+          () => webpush.sendNotification(subscription.subscription, JSON.stringify(payload)),
+          async (error) => {
+            failed += 1
+            const status = pushFailureStatus(error)
+            const { error: updateError } = await admin.from("push_delivery_events")
+              .update({ status: "failed", updated_at: new Date().toISOString() })
+              .eq("event_id", call.id).eq("push_subscription_id", subscription.id)
+            if (updateError) console.error("Could not record failed call push.", { errorType: updateError.code || "DatabaseError" })
+            if (isPermanentPushFailure(status)) {
+              const { error: deleteError } = await admin.from("push_subscriptions").delete().eq("id", subscription.id)
+              if (deleteError) console.error("Could not remove an expired call-push subscription.", { errorType: deleteError.code || "DatabaseError" })
+            }
+          },
+        )
+        if (delivered) {
+          const { error: updateError } = await admin.from("push_delivery_events")
+            .update({ status: "sent", updated_at: new Date().toISOString() })
+            .eq("event_id", call.id).eq("push_subscription_id", subscription.id)
+          if (updateError) console.error("Could not record sent call push.", { errorType: updateError.code || "DatabaseError" })
+          sent += 1
+        }
+      }))
+      return jsonResponse({ sent, failed, duplicates })
+    }
+
+    if (requestBody && typeof requestBody === "object" && !Array.isArray(requestBody) &&
         (requestBody as Record<string, unknown>).health_check === true) {
       const healthCheck = requestBody as Record<string, unknown>
       if (healthCheck.vapid_public_key !== vapidPublicKey) {
