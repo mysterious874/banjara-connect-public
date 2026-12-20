@@ -4203,9 +4203,32 @@ export function ChangePasswordPage() {
 }
 
 export function PrivacyPage() {
-  const [privateProfile, setPrivateProfile] = useState(false)
-  const [activityStatus, setActivityStatus] = useState(true)
-  return <section className="page-stack page-stack--narrow"><Button to="/settings" variant="quiet"><ArrowLeft size={16} />Settings</Button><PageHeading eyebrow="YOUR SPACE, YOUR CHOICE" title="Privacy & security" description="These preference switches are visual previews and do not change account privacy." /><PreviewNotice>LOCAL UI STATE · NO ACCOUNT SETTINGS ARE SAVED</PreviewNotice><div className="settings-group"><h2>Profile visibility</h2><div className="preference-row"><span><strong>Private profile</strong><small>Preview only; this does not limit who can see your profile or posts.</small></span><button type="button" className={`toggle${privateProfile ? ' is-on' : ''}`} role="switch" aria-checked={privateProfile} aria-label="Private profile preview" onClick={() => setPrivateProfile(!privateProfile)}><span /></button></div><div className="preference-row"><span><strong>Show activity status</strong><small>Preview only; activity status is not shared or saved.</small></span><button type="button" className={`toggle${activityStatus ? ' is-on' : ''}`} role="switch" aria-checked={activityStatus} aria-label="Show activity status preview" onClick={() => setActivityStatus(!activityStatus)}><span /></button></div></div><div className="settings-group"><h2>Safety</h2><Link className="settings-row" to="/settings/blocked"><span className="settings-row__icon"><LockKeyhole size={18} /></span><span><strong>Blocked users</strong><small>Review profiles you have blocked</small></span><ChevronRight size={18} /></Link><Link className="settings-row" to="/report"><span className="settings-row__icon"><CircleHelp size={18} /></span><span><strong>Report a concern</strong><small>Let the team know what feels wrong</small></span><ChevronRight size={18} /></Link></div></section>
+  const { session, hideActivityStatus, isPrivacySettingsLoading, refreshPrivacySettings } = useAuth()
+  const [isSaving, setIsSaving] = useState(false)
+  const [error, setError] = useState('')
+  const [success, setSuccess] = useState(false)
+
+  async function updateActivityVisibility(nextHideActivityStatus: boolean) {
+    if (!session?.user.id || isSaving) return
+    setIsSaving(true)
+    setError('')
+    setSuccess(false)
+    const { error: saveError } = await supabase.from('user_privacy_settings').upsert({
+      user_id: session.user.id,
+      hide_activity_status: nextHideActivityStatus,
+    }, { onConflict: 'user_id' })
+    if (saveError) {
+      setError(userFacingError(saveError, 'Could not save your privacy setting.'))
+      setIsSaving(false)
+      return
+    }
+    const refreshed = await refreshPrivacySettings()
+    if (!refreshed) setError('Your setting was saved, but the app could not refresh it. Please reload.')
+    else setSuccess(true)
+    setIsSaving(false)
+  }
+
+  return <section className="page-stack page-stack--narrow"><Button to="/settings" variant="quiet"><ArrowLeft size={16} />Settings</Button><PageHeading eyebrow="YOUR SPACE, YOUR CHOICE" title="Privacy & security" description="Choose whether other members can see when you are online or active." /><div className="settings-group"><h2>Activity status</h2><div className="preference-row"><span><strong>Show activity status</strong><small>When turned off, other members will not see your online or active status.</small></span><button type="button" className={`toggle${!hideActivityStatus ? ' is-on' : ''}`} role="switch" aria-checked={!hideActivityStatus} aria-label="Show activity status" disabled={isPrivacySettingsLoading || isSaving} onClick={() => void updateActivityVisibility(!hideActivityStatus)}><span /></button></div></div>{error && <p className="field__error" role="alert">{error}</p>}{success && <p className="micro-note" role="status">Privacy setting saved.</p>}{isPrivacySettingsLoading && <p className="micro-note">Loading your privacy settings…</p>}</section>
 }
 
 export function BlockedUsersPage() {
