@@ -68,8 +68,12 @@ class ConnectMessagingService : FirebaseMessagingService() {
     }
 
     override fun onNewToken(token: String) {
-        // TODO: register only after a signed-in Supabase session is available.
-        // The token must be associated with the authenticated user, never a caller-supplied ID.
+        // The web session registers this token against its authenticated user via the
+        // restricted ConnectNative bridge. Never accept a user ID from the FCM payload.
+        getSharedPreferences("connect_native", MODE_PRIVATE)
+            .edit()
+            .putString("fcm_token", token)
+            .apply()
     }
 
     companion object { private const val CALL_CHANNEL = "connect_incoming_calls_v2" }
