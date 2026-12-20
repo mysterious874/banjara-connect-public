@@ -19,11 +19,12 @@ test('mobile navigation contains exactly the redesigned primary tabs', () => {
   const mobileStart = navigation.indexOf('const mobileItems = [')
   const mobileEnd = navigation.indexOf(']\n\nfunction useUnreadChatCount', mobileStart)
   const mobileBlock = navigation.slice(mobileStart, mobileEnd)
-  for (const label of ['Chats', 'Calls', 'Create', 'Community', 'More']) {
+  for (const label of ['Home', 'Chats', 'Connect', 'Create', 'Community']) {
     assert.match(mobileBlock, new RegExp(`label: '${label}'`))
   }
-  assert.doesNotMatch(mobileBlock, /label: 'Home'/)
-  assert.doesNotMatch(mobileBlock, /label: 'Alerts'/)
+  for (const label of ['Calls', 'Alerts', 'More']) {
+    assert.doesNotMatch(mobileBlock, new RegExp(`label: '${label}'`))
+  }
 })
 
 test('desktop navigation includes Calls', () => {
