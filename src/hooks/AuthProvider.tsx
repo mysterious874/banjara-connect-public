@@ -6,6 +6,8 @@ import type { ProfileRecord, ProfileUpdate } from '../types/app'
 import { getCached, setCached } from '../utils/performanceCache'
 import { unregisterPushNotifications } from '../utils/pushNotifications'
 
+declare global { interface Window { ConnectNative?: { getFcmToken: () => string } } }
+
 const profileColumns = 'id,username,display_name,avatar_url,bio,location,is_verified,is_admin'
 
 async function loadOrCreateProfile(user: User): Promise<ProfileRecord> {
@@ -110,6 +112,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const user = session?.user
+
+  // The Android WebView exposes only its FCM token. Supabase associates it with
+  // the currently authenticated user under the table's owner-only RLS policy.
+  useEffect(() => {
+    if (!user?.id || !window.ConnectNative) return
+    let cancelled = false
+    let attempts = 0
+    const registerNativeToken = async () => {
+      const token = window.ConnectNative?.getFcmToken().trim()
+      if (!token || cancelled) return
+      const { error } = await supabase.from('native_push_tokens').upsert({
+        user_id: user.id,
+        token,
+        platform: 'android',
+        updated_at: new Date().toISOString(),
+      }, { onConflict: 'user_id,token' })
+      if (error && !cancelled) console.warn('Could not register native push token:', error.message)
+    }
+    void registerNativeToken()
+    const intervalId = window.setInterval(() => {
+      attempts += 1
+      if (attempts >= 12) {
+        window.clearInterval(intervalId)
+        return
+      }
+      void registerNativeToken()
+    }, 2500)
+    return () => {
+      cancelled = true
+      window.clearInterval(intervalId)
+    }
+  }, [user?.id])
 
   async function refreshPrivacySettings() {
     if (!user?.id) return false
