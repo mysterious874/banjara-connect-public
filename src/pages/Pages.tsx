@@ -1261,6 +1261,7 @@ export function ProfilePage() {
           ) : (
             <>
               <Button variant="outline" onClick={startConversation} disabled={isStartingConversation || isBlockPending}>{isStartingConversation ? "Opening…" : "Message"}</Button>
+              <Button variant="quiet" onClick={() => navigate(`/report?target=user&id=${encodeURIComponent(profile.id)}`)} disabled={isBlockPending}>Report</Button>
               <Button variant="quiet" onClick={handleBlock} disabled={isBlockPending}>{isBlockPending ? "Updating…" : "Block"}</Button>
             </>
           )}
@@ -4243,8 +4244,9 @@ export function BlockedUsersPage() {
 }
 
 export function ReportPage() {
-  const [targetType, setTargetType] = useState('')
-  const [targetId, setTargetId] = useState('')
+  const [reportParams] = useSearchParams()
+  const [targetType, setTargetType] = useState(() => reportParams.get('target') === 'user' ? 'user' : '')
+  const [targetId, setTargetId] = useState(() => reportParams.get('id') || '')
   const [reason, setReason] = useState('')
   const [details, setDetails] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -4257,9 +4259,18 @@ export function ReportPage() {
     setError('')
     setSubmitted(false)
     try {
-      await createReport({ postId: targetType === 'post' ? targetId : undefined, commentId: targetType === 'comment' ? targetId : undefined }, reason, details)
+      if (targetType === 'user') {
+        const { error: reportError } = await supabase.rpc('report_user', {
+          p_reported_user_id: targetId,
+          p_reason: reason,
+          p_details: details,
+        })
+        if (reportError) throw reportError
+      } else {
+        await createReport({ postId: targetType === 'post' ? targetId : undefined, commentId: targetType === 'comment' ? targetId : undefined }, reason, details)
+      }
       setSubmitted(true)
-      setTargetId('')
+      if (targetType !== 'user') setTargetId('')
       setDetails('')
     } catch (caught) {
       setError(userFacingError(caught, 'Could not submit this report.'))
@@ -4268,7 +4279,8 @@ export function ReportPage() {
     }
   }
 
-  return <section className="page-stack page-stack--narrow"><PageHeading eyebrow="HELP KEEP THE CIRCLE KIND" title="Report a concern" description="Send a report about a post or comment." /><form className="form-stack" onSubmit={submit}><label className="field"><span className="field__label">Report target</span><select className="field__control" value={targetType} onChange={(event) => setTargetType(event.target.value)} required><option value="" disabled>Select post or comment</option><option value="post">Post</option><option value="comment">Comment</option></select></label><Input label="Target ID" value={targetId} onChange={(event) => setTargetId(event.target.value)} required /><label className="field"><span className="field__label">Reason</span><select className="field__control" value={reason} onChange={(event) => setReason(event.target.value)} required><option value="" disabled>Select a reason</option><option value="harassment">Harassment</option><option value="spam">Spam</option><option value="safety">Safety concern</option><option value="other">Other</option></select></label><label className="field"><span className="field__label">A few details</span><textarea className="field__control field__textarea" value={details} onChange={(event) => setDetails(event.target.value)} placeholder="Add context" maxLength={500} /></label>{error && <p className="field__error" role="alert">{error}</p>}{submitted && <p className="micro-note" role="status">Report submitted.</p>}<Button type="submit" disabled={isSubmitting || !targetId.trim()}>{isSubmitting ? 'Submitting…' : 'Submit report'} <ArrowRight size={16} /></Button><p className="micro-note">Profile reports are unsupported because no user-target reporting schema is verified in this project.</p></form></section>
+  const targetLabel = targetType === 'user' ? 'Profile' : targetType === 'post' ? 'Post' : targetType === 'comment' ? 'Comment' : 'post or comment'
+  return <section className="page-stack page-stack--narrow"><PageHeading eyebrow="HELP KEEP THE CIRCLE KIND" title="Report a concern" description="Send a report about a post, comment or profile." /><form className="form-stack" onSubmit={submit}><label className="field"><span className="field__label">Report target</span><select className="field__control" value={targetType} onChange={(event) => setTargetType(event.target.value)} required><option value="" disabled>Select a target</option><option value="post">Post</option><option value="comment">Comment</option><option value="user">Profile</option></select></label><Input label={`${targetLabel} ID`} value={targetId} onChange={(event) => setTargetId(event.target.value)} required disabled={targetType === 'user' && Boolean(reportParams.get('id'))} /><label className="field"><span className="field__label">Reason</span><select className="field__control" value={reason} onChange={(event) => setReason(event.target.value)} required><option value="" disabled>Select a reason</option><option value="harassment">Harassment</option><option value="hate">Hate or discrimination</option><option value="spam">Spam or scam</option><option value="safety">Safety concern</option><option value="impersonation">Impersonation</option><option value="other">Other</option></select></label><label className="field"><span className="field__label">A few details</span><textarea className="field__control field__textarea" value={details} onChange={(event) => setDetails(event.target.value)} placeholder="Add context" maxLength={1000} /></label>{error && <p className="field__error" role="alert">{error}</p>}{submitted && <p className="micro-note" role="status">Report submitted for moderator review.</p>}<Button type="submit" disabled={isSubmitting || !targetId.trim()}>{isSubmitting ? 'Submitting…' : 'Submit report'} <ArrowRight size={16} /></Button></form></section>
 }
 
 export function DeleteAccountPage() {
