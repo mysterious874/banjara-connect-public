@@ -25,6 +25,48 @@ export function AppWideIncomingCall() {
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
 
+  // When Connect is already open, provide a repeating in-app ring as well as
+  // the OS push notification. Background ringing is handled by the service worker.
+  useEffect(() => {
+    if (!call || document.visibilityState !== 'visible') return
+    let context: AudioContext | null = null
+    let oscillator: OscillatorNode | null = null
+    let gain: GainNode | null = null
+    let ringTimer: number | undefined
+    try {
+      context = new AudioContext()
+      oscillator = context.createOscillator()
+      gain = context.createGain()
+      oscillator.type = 'sine'
+      oscillator.frequency.value = 440
+      gain.gain.value = 0.0001
+      oscillator.connect(gain)
+      gain.connect(context.destination)
+      oscillator.start()
+      const pulse = () => {
+        if (!context || !gain) return
+        const now = context.currentTime
+        gain.gain.cancelScheduledValues(now)
+        gain.gain.setValueAtTime(0.0001, now)
+        gain.gain.linearRampToValueAtTime(0.055, now + 0.04)
+        gain.gain.setValueAtTime(0.055, now + 0.42)
+        gain.gain.linearRampToValueAtTime(0.0001, now + 0.5)
+        navigator.vibrate?.([250, 120, 250])
+      }
+      void context.resume().catch(() => undefined)
+      pulse()
+      ringTimer = window.setInterval(pulse, 1250)
+    } catch {
+      // Browser audio can be blocked until the user interacts with the page.
+    }
+    return () => {
+      if (ringTimer !== undefined) window.clearInterval(ringTimer)
+      navigator.vibrate?.(0)
+      try { oscillator?.stop() } catch { /* already stopped */ }
+      void context?.close().catch(() => undefined)
+    }
+  }, [call?.id, call?.status])
+
   const refresh = useCallback(async () => {
     if (!userId) { setCall(null); return }
     try {
