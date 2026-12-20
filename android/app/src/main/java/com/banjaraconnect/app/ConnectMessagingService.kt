@@ -1,7 +1,12 @@
 package com.banjaraconnect.app
 
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.Intent
-import androidx.core.content.ContextCompat
+import android.os.Build
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 
@@ -10,17 +15,62 @@ class ConnectMessagingService : FirebaseMessagingService() {
         val data = message.data
         if (data["type"] != "incoming_call") return
         val callId = data["call_id"]?.takeIf { it.isNotBlank() } ?: return
-        val intent = Intent(this, IncomingCallActivity::class.java).apply {
+        val caller = data["caller_name"]?.takeIf { it.isNotBlank() } ?: "Connect caller"
+        val callType = data["call_type"]?.takeIf { it.isNotBlank() } ?: "voice"
+
+        createCallChannel()
+        val fullScreenIntent = Intent(this, IncomingCallActivity::class.java).apply {
             putExtra(IncomingCallActivity.EXTRA_CALL_ID, callId)
-            putExtra(IncomingCallActivity.EXTRA_CALLER, data["caller_name"] ?: "Connect caller")
-            putExtra(IncomingCallActivity.EXTRA_CALL_TYPE, data["call_type"] ?: "voice")
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            putExtra(IncomingCallActivity.EXTRA_CALLER, caller)
+            putExtra(IncomingCallActivity.EXTRA_CALL_TYPE, callType)
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
-        startActivity(intent)
+        val fullScreenPendingIntent = PendingIntent.getActivity(
+            this, callId.hashCode(), fullScreenIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val notification = NotificationCompat.Builder(this, CALL_CHANNEL)
+            .setSmallIcon(android.R.drawable.sym_call_incoming)
+            .setContentTitle(caller)
+            .setContentText(if (callType == "video") "Incoming video call" else "Incoming voice call")
+            .setCategory(NotificationCompat.CATEGORY_CALL)
+            .setPriority(NotificationCompat.PRIORITY_MAX)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setOngoing(true)
+            .setAutoCancel(false)
+            .setFullScreenIntent(fullScreenPendingIntent, true)
+            .setContentIntent(fullScreenPendingIntent)
+            .setTimeoutAfter(60_000L)
+            .build()
+
+        // Android/OEM policy may show this as a heads-up notification instead of
+        // launching the full-screen activity. Never bypass background-launch rules.
+        try {
+            NotificationManagerCompat.from(this).notify(callId.hashCode(), notification)
+        } catch (_: SecurityException) {
+            // Notifications are unavailable until the user grants POST_NOTIFICATIONS.
+        }
+    }
+
+    private fun createCallChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val manager = getSystemService(NotificationManager::class.java)
+            manager.createNotificationChannel(
+                NotificationChannel(CALL_CHANNEL, "Incoming calls", NotificationManager.IMPORTANCE_HIGH).apply {
+                    description = "Alerts for incoming Connect voice and video calls"
+                    lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
+                    setSound(null, null) // The activity-owned ringtone service handles looping audio.
+                    enableVibration(true)
+                    vibrationPattern = longArrayOf(0, 700, 350, 700, 350, 1200)
+                }
+            )
+        }
     }
 
     override fun onNewToken(token: String) {
-        // TODO: upload token to the authenticated user's Supabase device-token record.
-        // Never associate an FCM token with a user before validating the user's session.
+        // TODO: register only after a signed-in Supabase session is available.
+        // The token must be associated with the authenticated user, never a caller-supplied ID.
     }
+
+    companion object { private const val CALL_CHANNEL = "connect_incoming_calls_v2" }
 }
