@@ -175,6 +175,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => { active = false }
   }, [user?.id])
 
+  useEffect(() => {
+    if (!user?.id) return
+    const channel = supabase.channel(`privacy-settings:${user.id}`)
+      .on('postgres_changes', {
+        event: '*',
+        schema: 'public',
+        table: 'user_privacy_settings',
+        filter: `user_id=eq.${user.id}`,
+      }, (payload) => {
+        const next = payload.new as { hide_activity_status?: boolean }
+        if (typeof next.hide_activity_status === 'boolean') {
+          setHideActivityStatus(next.hide_activity_status)
+        }
+      })
+      .subscribe()
+    return () => { void supabase.removeChannel(channel) }
+  }, [user?.id])
+
   // App-wide presence: internet ON keeps the user online even when the app is backgrounded.
   // The presence payload separately tells us whether the app is currently visible.
   useEffect(() => {
