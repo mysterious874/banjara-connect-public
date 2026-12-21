@@ -62,6 +62,7 @@ test('native incoming call actions are carried from Android to the authenticated
   assert.match(activity, /text = "Answer"/)
   assert.match(activity, /text = "Reject"/)
   assert.match(activity, /EXTRA_INCOMING_CALL_ACTION, action/)
+  assert.match(activity, /override fun onBackPressed\(\)\s*\{\s*openConnect\("reject"\)/)
   assert.match(service, /\.addAction\([\s\S]*"Answer"/)
   assert.match(service, /\.addAction\([\s\S]*"Reject"/)
   assert.match(service, /RingtoneManager\.getDefaultUri/)
