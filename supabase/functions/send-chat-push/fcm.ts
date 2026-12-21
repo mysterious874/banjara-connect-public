@@ -114,7 +114,7 @@ export async function sendNativeCallPushes(
             android: {
               priority: "high",
               ttl: "60s",
-              collapse_key: `connect-call-${call.id}`,
+              collapse_key: "connect-incoming-call",
             },
           },
         }),
