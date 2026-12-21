@@ -48,7 +48,14 @@ jobs:
           printf '%s' "$ANDROID_GOOGLE_SERVICES_JSON" > app/google-services.json
       - name: Compile debug APK
         working-directory: android
-        run: gradle :app:assembleDebug
+        shell: bash
+        run: |
+          for attempt in 1 2 3; do
+            if gradle --max-workers=2 :app:assembleDebug; then exit 0; fi
+            echo "Gradle dependency resolution failed; retrying after Maven Central throttling (attempt $attempt/3)."
+            sleep $((attempt * 20))
+          done
+          exit 1
       - name: Configure release signing
         working-directory: android
         shell: bash
@@ -75,10 +82,10 @@ jobs:
           fi
       - name: Compile release APK candidate
         working-directory: android
-        run: gradle :app:assembleRelease
+        run: gradle --max-workers=2 :app:assembleRelease
       - name: Compile Play Store App Bundle candidate
         working-directory: android
-        run: gradle :app:bundleRelease
+        run: gradle --max-workers=2 :app:bundleRelease
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
