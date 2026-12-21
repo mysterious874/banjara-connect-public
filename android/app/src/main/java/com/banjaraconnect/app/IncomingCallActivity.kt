@@ -100,8 +100,7 @@ class IncomingCallActivity : Activity() {
 
     @Deprecated("Deprecated Android activity result API; retained to stop call audio on Back.")
     override fun onBackPressed() {
-        stopRinging()
-        super.onBackPressed()
+        openConnect("reject")
     }
 
     override fun onDestroy() {
