@@ -42,6 +42,11 @@ class MainActivity : Activity() {
                     filePathCallback: ValueCallback<Array<Uri>>?,
                     fileChooserParams: FileChooserParams?
                 ): Boolean {
+                    val currentUri = view?.url?.let(Uri::parse)
+                    if (currentUri?.scheme != "https" || currentUri.host != CONNECT_HOST) {
+                        filePathCallback?.onReceiveValue(null)
+                        return false
+                    }
                     pendingFileChooser?.onReceiveValue(null)
                     pendingFileChooser = filePathCallback ?: return false
                     return try {
