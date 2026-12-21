@@ -86,7 +86,7 @@ test('Connect light and dark theme text pairs meet WCAG AA contrast', () => {
     ['#6b5559', '#ffffff'],
     ['#76636a', '#ffffff'],
     ['#e9e2e4', '#15181d'],
-    ['#ff8293', '#15181d'],
+    ['#e56a80', '#15181d'],
   ]
   for (const [foreground, background] of pairs) {
     assert.ok(contrastRatio(foreground, background) >= 4.5, `insufficient contrast: ${foreground} on ${background}`)
@@ -129,4 +129,12 @@ test('dark theme uses accessible maroon buttons instead of legacy bright gold', 
   assert.match(finalDarkLayer, /html\.theme-dark \.button:hover[\s\S]*?background:\s*#9b1d33\s*!important/)
   assert.match(finalDarkLayer, /color:\s*#ffffff\s*!important/)
   assert.doesNotMatch(finalDarkLayer, /#fbbf24|#f59e0b|#e8ad42/)
+})
+
+
+test('dark theme uses softer AA-compliant text and accent colors', () => {
+  const themeCss = read('src/styles/theme-accessibility.css')
+  assert.match(themeCss, /html\.theme-dark[\s\S]*?--bc-text:\s*#e9e2e4/)
+  assert.match(themeCss, /html\.theme-dark \.button--outline[\s\S]*?color:\s*#e56a80\s*!important/)
+  assert.match(themeCss, /html\.theme-dark \.button--quiet[\s\S]*?color:\s*#e56a80\s*!important/)
 })
