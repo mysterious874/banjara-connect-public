@@ -427,3 +427,58 @@ html.theme-light :is(
   -webkit-text-fill-color: #ffffff !important;
   text-shadow: none !important;
 }
+
+
+/* Final dark palette: remove the legacy bright-gold buttons and use the same
+   Connect maroon family as light mode, with AA-compliant white labels. */
+html.theme-dark {
+  --bc-maroon: #c92b45;
+  --bc-maroon-dark: #9b1d33;
+  --bc-orange: #c92b45;
+  --bc-gold: #ff8293;
+  --green: #c92b45;
+  --green-dark: #9b1d33;
+  --green-soft: #2a171d;
+  --red: #c92b45;
+  --red-soft: #2a171d;
+  --orange: #c92b45;
+  --orange-soft: #2a171d;
+  --blue: #ff8293;
+  --blue-soft: #20242a;
+}
+html.theme-dark .button,
+html.theme-dark .button--primary,
+html.theme-dark .button--danger,
+html.theme-dark .bottom-nav__item--create {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  background: #c92b45 !important;
+  border-color: #c92b45 !important;
+  box-shadow: 0 3px 10px rgb(0 0 0 / 28%);
+}
+html.theme-dark .button:hover:not(:disabled) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  background: #9b1d33 !important;
+  border-color: #9b1d33 !important;
+}
+html.theme-dark .button--outline {
+  color: #ff8293 !important;
+  -webkit-text-fill-color: #ff8293 !important;
+  background: transparent !important;
+  border-color: #c92b45 !important;
+  box-shadow: none !important;
+}
+html.theme-dark .button--quiet {
+  color: #ff8293 !important;
+  -webkit-text-fill-color: #ff8293 !important;
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+html.theme-dark .bottom-nav__item--create .bottom-nav__icon {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  background: #9b1d33 !important;
+  border-color: #15181d !important;
+}
