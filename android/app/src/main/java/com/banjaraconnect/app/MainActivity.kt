@@ -14,6 +14,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.core.app.ActivityCompat
 import android.content.pm.PackageManager
+import com.google.firebase.FirebaseApp
 import com.google.firebase.messaging.FirebaseMessaging
 
 class MainActivity : Activity() {
@@ -22,9 +23,7 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         requestCallPermissions()
-        FirebaseMessaging.getInstance().token.addOnSuccessListener { token ->
-            getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString(FCM_TOKEN, token).apply()
-        }
+        refreshFcmTokenIfConfigured()
         webView = WebView(this).apply {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
@@ -46,6 +45,20 @@ class MainActivity : Activity() {
         }
         setContentView(webView)
         loadConnect(intent)
+    }
+
+    private fun refreshFcmTokenIfConfigured() {
+        // google-services.json is intentionally not committed to this repository.
+        // Keep the WebView app usable in builds where Firebase config is not supplied,
+        // while enabling token retrieval automatically in properly configured builds.
+        if (FirebaseApp.getApps(this).isEmpty()) return
+        runCatching {
+            FirebaseMessaging.getInstance().token.addOnSuccessListener { token ->
+                if (token.isNotBlank()) {
+                    getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString(FCM_TOKEN, token).apply()
+                }
+            }
+        }
     }
 
     private inner class NativeBridge {
