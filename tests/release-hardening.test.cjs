@@ -106,3 +106,15 @@ test('light theme preserves white labels on dark media overlay controls', () => 
   assert.match(themeCss, /\.chat-forward-modal__footer > button/)
   assert.match(themeCss, /-webkit-text-fill-color:\s*#ffffff\s*!important/)
 })
+
+
+test('native FCM token is registered for the signed-in user and removed on sign-out', () => {
+  const push = read('src/utils/pushNotifications.ts')
+  const auth = read('src/hooks/AuthProvider.tsx')
+  assert.match(push, /window\.ConnectNative\?\.getFcmToken/)
+  assert.match(push, /from\('native_push_tokens'\)\.upsert/)
+  assert.match(push, /onConflict: 'user_id,token'/)
+  assert.match(push, /unregisterNativePushToken/)
+  assert.match(auth, /registerNativePushToken\(user\.id\)/)
+  assert.match(auth, /unregisterNativePushToken\(user\?\.id/)
+})
