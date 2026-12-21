@@ -1,3 +1,9 @@
+declare global {
+  interface Window {
+    ConnectNative?: { getFcmToken: () => string }
+  }
+}
+
 import { supabase } from './supabase'
 
 const VAPID_PUBLIC_KEY = 'BITSr08gNEQ0VOy_wwklF8Z2OBA1v2jNCelJAusx7jmj4Ke1d19uCec5i-FLxrErz2snmyN3zbFKrORtPIGEOfM'
@@ -113,4 +119,16 @@ export async function sendActivityPushNotification(body: {
   notification_id: string
 }) {
   await sendPushEvent(body)
+}
+
+
+export async function unregisterNativePushToken(userId: string) {
+  if (!userId || typeof window === 'undefined') return
+  const token = window.ConnectNative?.getFcmToken().trim()
+  if (!token) return
+  const { error } = await supabase.from('native_push_tokens')
+    .delete()
+    .eq('user_id', userId)
+    .eq('token', token)
+  if (error) throw error
 }
