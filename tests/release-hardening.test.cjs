@@ -68,6 +68,7 @@ test('native incoming call actions are carried from Android to the authenticated
   assert.match(main, /callAction=\$it/)
   assert.match(incoming, /searchParams\.get\('callAction'\)/)
   assert.match(incoming, /respond\(action === 'answer'\)/)
+  assert.match(incoming, /select\('id'\)\.maybeSingle\(\)/)
   assert.match(app, /!nativeCallAction/)
 })
 
