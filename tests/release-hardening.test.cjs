@@ -65,6 +65,7 @@ test('native incoming call actions are carried from Android to the authenticated
   assert.match(service, /\.addAction\([\s\S]*"Answer"/)
   assert.match(service, /\.addAction\([\s\S]*"Reject"/)
   assert.match(service, /RingtoneManager\.getDefaultUri/)
+  assert.match(service, /startForegroundService\(this, Intent\(this, CallRingtoneService::class\.java\)\)/)
   assert.match(main, /callAction=\$it/)
   assert.match(incoming, /searchParams\.get\('callAction'\)/)
   assert.match(incoming, /respond\(action === 'answer'\)/)
