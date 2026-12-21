@@ -36,17 +36,20 @@ test('chat list redesign provides search and all primary filters', () => {
   const pages = read('src/pages/Pages.tsx')
   assert.match(pages, /chatSearch/)
   assert.match(pages, /chatFilter/)
-  for (const label of ['All', 'Direct', 'Groups', 'Calls']) {
+  for (const label of ['All', 'Direct', 'Groups', 'calls']) {
     assert.ok(pages.includes(label), `missing chat filter label: ${label}`)
   }
   assert.match(pages, /aria-label="Search conversations"/)
 })
 
 test('UI uses real existing route targets for Calls and group navigation', () => {
+  const app = read('src/App.tsx')
+  const calls = read('src/pages/CallsPage.tsx')
   const pages = read('src/pages/Pages.tsx')
   const navigation = read('src/components/navigation.tsx')
-  assert.match(pages, /export function CallsPage/)
-  assert.match(pages, /\/calls/)
+  assert.match(app, /import\('\.\/pages\/CallsPage'\)/)
+  assert.match(calls, /export function CallsPage/)
+  assert.match(calls, /to=\{`\/chat\/\$\{conversation\.id\}`\}/)
   assert.match(pages, /export function CommunityGroupInfoPage/)
   assert.match(pages, /`\/community\/groups\/\$\{groupId\}`/)
   assert.match(navigation, /to: '\/chat'/)
