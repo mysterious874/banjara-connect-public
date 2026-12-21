@@ -81,3 +81,10 @@ test('native FCM token is removed from the signed-in account during sign-out', (
   assert.match(push, /\.delete\(\)/)
   assert.match(auth, /unregisterNativePushToken\(user\?\.id/)
 })
+
+
+test('native incoming call screen applies Android 16 system bar insets', () => {
+  const activity = read('android/app/src/main/java/com/banjaraconnect/app/IncomingCallActivity.kt')
+  assert.match(activity, /WindowInsetsCompat\.Type\.systemBars\(\)/)
+  assert.match(activity, /ViewCompat\.setOnApplyWindowInsetsListener/)
+})

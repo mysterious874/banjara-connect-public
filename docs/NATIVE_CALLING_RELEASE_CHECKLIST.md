@@ -48,3 +48,10 @@ The Android Gradle build now compiles both an APK and a Play Store App Bundle (A
 - `CONNECT_RELEASE_KEY_PASSWORD`
 
 The CI workflow always compiles a release APK candidate. If no signing secrets are configured, it is explicitly unsigned and cannot be uploaded to Google Play. Keep the original keystore and passwords backed up securely; never commit them. Do not generate a new signing key for an existing Play Store app if an upload key already exists.
+
+
+## Google Play API 36 compliance
+
+This is a new Play Store app. From 31 August 2026, new apps and app updates must target Android 16 (API 36) or higher. The Android module therefore compiles and targets API 36, using Android Gradle Plugin 8.9.1 or newer and Gradle 8.11.1 or newer.
+
+Before submission, complete the Play Console declaration for `USE_FULL_SCREEN_INTENT`. Connect's core functionality includes receiving voice/video calls, which is an eligible use case, but Play may still review the declaration and device-level permission state. Verify behavior when full-screen intent access is denied; the high-priority notification must still provide Answer/Reject actions.

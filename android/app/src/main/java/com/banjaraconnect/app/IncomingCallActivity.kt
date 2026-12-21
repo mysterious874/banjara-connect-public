@@ -8,6 +8,8 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 
 class IncomingCallActivity : Activity() {
     companion object {
@@ -28,8 +30,18 @@ class IncomingCallActivity : Activity() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setPadding(28, 28, 28, 28)
         }
+        ViewCompat.setOnApplyWindowInsetsListener(root) { view, windowInsets ->
+            val systemBars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
+            view.setPadding(
+                28 + systemBars.left,
+                28 + systemBars.top,
+                28 + systemBars.right,
+                28 + systemBars.bottom
+            )
+            windowInsets
+        }
+        ViewCompat.requestApplyInsets(root)
         root.addView(TextView(this).apply { text = "Incoming Connect call"; textSize = 25f })
         callerLabel = TextView(this).apply { textSize = 20f; setPadding(0, 20, 0, 12) }
         root.addView(callerLabel)
