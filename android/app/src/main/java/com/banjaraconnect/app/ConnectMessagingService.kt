@@ -9,6 +9,7 @@ import android.content.Intent
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 
@@ -21,6 +22,11 @@ class ConnectMessagingService : FirebaseMessagingService() {
         val callType = data["call_type"]?.takeIf { it.isNotBlank() } ?: "voice"
 
         createCallChannel()
+        try {
+            ContextCompat.startForegroundService(this, Intent(this, CallRingtoneService::class.java))
+        } catch (_: Exception) {
+            // Android may deny background service startup; the call notification remains available.
+        }
         val fullScreenIntent = Intent(this, IncomingCallActivity::class.java).apply {
             putExtra(IncomingCallActivity.EXTRA_CALL_ID, callId)
             putExtra(IncomingCallActivity.EXTRA_CALLER, caller)
