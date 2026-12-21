@@ -1,5 +1,10 @@
 import java.util.Properties
 
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+}
+
 val releaseSigningProperties = Properties()
 val releaseSigningFile = rootProject.file("keystore.properties")
 if (releaseSigningFile.exists()) {
@@ -14,10 +19,6 @@ val releaseKeyAlias = System.getenv("CONNECT_RELEASE_KEY_ALIAS")
 val releaseKeyPassword = System.getenv("CONNECT_RELEASE_KEY_PASSWORD")
     ?: releaseSigningProperties.getProperty("keyPassword")
 
-plugins {
-    id("com.android.application")
-    id("org.jetbrains.kotlin.android")
-}
 
 if (file("google-services.json").exists()) {
     apply(plugin = "com.google.gms.google-services")
