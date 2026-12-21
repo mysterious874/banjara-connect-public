@@ -1,0 +1,218 @@
+/* Final theme accessibility layer.
+   This file is intentionally imported after every legacy stylesheet so that
+   control foregrounds and theme tokens have one predictable final authority. */
+
+html.theme-light {
+  color-scheme: light;
+  --bc-maroon: #b5122b;
+  --bc-maroon-dark: #870d22;
+  --bc-orange: #c51d3a;
+  --bc-gold: #b5122b;
+  --bc-cream: #fff7f6;
+  --bc-paper: #ffffff;
+  --bc-white: #ffffff;
+  --bc-text: #24191b;
+  --bc-muted: #6b5559;
+  --bc-line: #f0dfe1;
+  --bc-soft: #fbecee;
+  --ink: var(--bc-text);
+  --muted: var(--bc-muted);
+  --line: var(--bc-line);
+  --paper: var(--bc-cream);
+  --white: var(--bc-paper);
+}
+
+html.theme-dark {
+  color-scheme: dark;
+  --bc-maroon: #ef536b;
+  --bc-maroon-dark: #c92b45;
+  --bc-orange: #ef536b;
+  --bc-gold: #ff7184;
+  --bc-cream: #0b0d10;
+  --bc-paper: #15181d;
+  --bc-white: #20242a;
+  --bc-text: #f5f2f3;
+  --bc-muted: #aaa2a5;
+  --bc-line: #292d33;
+  --bc-soft: #20242a;
+  --ink: var(--bc-text);
+  --muted: var(--bc-muted);
+  --line: var(--bc-line);
+  --paper: var(--bc-cream);
+  --white: var(--bc-paper);
+}
+
+html.theme-light body,
+html.theme-light #root,
+html.theme-light .app-shell {
+  color: var(--bc-text);
+}
+
+html.theme-dark body,
+html.theme-dark #root,
+html.theme-dark .app-shell {
+  color: var(--bc-text);
+}
+
+/* Button-like controls: set the parent foreground, then force every nested
+   label/icon wrapper to inherit it. This covers text nested more than one level. */
+html.theme-light :is(
+  button.button,
+  a.button,
+  [role="button"].button,
+  .icon-button,
+  .post-action,
+  .tabs__item,
+  .bottom-nav__item,
+  .search-bar button,
+  .post-card__options-menu button,
+  .theme-control__choices button,
+  .chat-filter-tabs button,
+  .structure-back
+) {
+  color: #492630 !important;
+  -webkit-text-fill-color: currentColor !important;
+  text-shadow: none !important;
+}
+
+html.theme-light :is(
+  button.button:not(.button--outline):not(.button--quiet),
+  a.button:not(.button--outline):not(.button--quiet),
+  .button--primary,
+  .button--danger,
+  .bottom-nav__item--create
+) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+html.theme-light :is(.button--outline, .button--quiet) {
+  color: #861027 !important;
+  -webkit-text-fill-color: #861027 !important;
+}
+
+html.theme-light :is(
+  button.button,
+  a.button,
+  [role="button"].button,
+  .icon-button,
+  .post-action,
+  .tabs__item,
+  .bottom-nav__item,
+  .search-bar button,
+  .post-card__options-menu button,
+  .theme-control__choices button,
+  .chat-filter-tabs button,
+  .structure-back
+) :where(*) {
+  color: inherit !important;
+  -webkit-text-fill-color: currentColor !important;
+  text-shadow: none !important;
+}
+
+html.theme-dark :is(
+  button.button,
+  a.button,
+  [role="button"].button,
+  .icon-button,
+  .post-action,
+  .tabs__item,
+  .bottom-nav__item,
+  .search-bar button,
+  .post-card__options-menu button,
+  .theme-control__choices button,
+  .chat-filter-tabs button,
+  .structure-back
+) {
+  color: #e9e2e4 !important;
+  -webkit-text-fill-color: currentColor !important;
+  text-shadow: none !important;
+}
+
+html.theme-dark :is(
+  button.button:not(.button--outline):not(.button--quiet),
+  a.button:not(.button--outline):not(.button--quiet),
+  .button--primary,
+  .button--danger,
+  .bottom-nav__item--create
+) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+html.theme-dark :is(.button--outline, .button--quiet) {
+  color: #ff8293 !important;
+  -webkit-text-fill-color: #ff8293 !important;
+}
+
+html.theme-dark :is(
+  button.button,
+  a.button,
+  [role="button"].button,
+  .icon-button,
+  .post-action,
+  .tabs__item,
+  .bottom-nav__item,
+  .search-bar button,
+  .post-card__options-menu button,
+  .theme-control__choices button,
+  .chat-filter-tabs button,
+  .structure-back
+) :where(*) {
+  color: inherit !important;
+  -webkit-text-fill-color: currentColor !important;
+  text-shadow: none !important;
+}
+
+/* Keep active states visible without reducing the contrast of the label. */
+html.theme-light :is(.tabs__item.is-active, .bottom-nav__item.is-active, .post-action.is-liked, .post-action.is-saved) {
+  color: #a30d26 !important;
+  -webkit-text-fill-color: #a30d26 !important;
+}
+html.theme-dark :is(.tabs__item.is-active, .bottom-nav__item.is-active, .post-action.is-liked, .post-action.is-saved) {
+  color: #ff8293 !important;
+  -webkit-text-fill-color: #ff8293 !important;
+}
+
+/* Readable input text, placeholders, and visible keyboard focus in both themes. */
+html.theme-light :is(input, textarea, select, option, [contenteditable="true"]) {
+  color: #24191b !important;
+  -webkit-text-fill-color: #24191b !important;
+  caret-color: #b5122b;
+}
+html.theme-light :is(input, textarea)::placeholder {
+  color: #76636a !important;
+  -webkit-text-fill-color: #76636a !important;
+  opacity: 1;
+}
+html.theme-dark :is(input, textarea, select, option, [contenteditable="true"]) {
+  color: #f5f2f3 !important;
+  -webkit-text-fill-color: #f5f2f3 !important;
+  caret-color: #ff7184;
+}
+html.theme-dark :is(input, textarea)::placeholder {
+  color: #aaa2a5 !important;
+  -webkit-text-fill-color: #aaa2a5 !important;
+  opacity: 1;
+}
+
+html.theme-light :is(button, a, input, textarea, select, [role="button"]):focus-visible,
+html.theme-dark :is(button, a, input, textarea, select, [role="button"]):focus-visible {
+  outline: 3px solid #d04a62 !important;
+  outline-offset: 2px !important;
+}
+
+html.theme-light button:disabled,
+html.theme-light [role="button"][aria-disabled="true"] {
+  opacity: .78;
+}
+html.theme-dark button:disabled,
+html.theme-dark [role="button"][aria-disabled="true"] {
+  opacity: .72;
+}
+
+html.theme-light .notification-badge,
+html.theme-dark .notification-badge {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
