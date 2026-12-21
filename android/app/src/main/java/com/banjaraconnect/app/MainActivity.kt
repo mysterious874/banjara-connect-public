@@ -7,7 +7,6 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.provider.Settings
 import android.webkit.JavascriptInterface
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
@@ -88,14 +87,10 @@ class MainActivity : Activity() {
         }
         if (Build.VERSION.SDK_INT >= 34) {
             val manager = getSystemService(NotificationManager::class.java)
-            if (!manager.canUseFullScreenIntent()) {
-                try {
-                    startActivity(Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT,
-                        Uri.parse("package:$packageName")))
-                } catch (_: Exception) {
-                    // Heads-up notification remains the supported fallback.
-                }
-            }
+            // Do not force users out of the app into Settings during startup.
+            // Android will show the supported heads-up notification when full-screen
+            // intent access has not been granted.
+            if (!manager.canUseFullScreenIntent()) return
         }
     }
 
