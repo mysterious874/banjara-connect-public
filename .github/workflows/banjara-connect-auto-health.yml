@@ -40,7 +40,7 @@ jobs:
           deno-version: v2.x
 
       - name: Check Supabase push Edge Function
-        run: deno check --no-lock supabase/functions/send-chat-push/index.ts
+        run: deno check --node-modules-dir=auto --no-lock supabase/functions/send-chat-push/index.ts
 
       - name: Build
         id: build
