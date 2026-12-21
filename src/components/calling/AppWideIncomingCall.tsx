@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Check, Phone, PhoneOff, Users, Video, X } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../../hooks/AuthProvider'
 import { supabase } from '../../utils/supabase'
 
@@ -21,6 +21,8 @@ export function AppWideIncomingCall() {
   const { session } = useAuth()
   const userId = session?.user.id
   const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const handledNativeActionRef = useRef('')
   const [call, setCall] = useState<IncomingCall | null>(null)
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
@@ -159,6 +161,22 @@ export function AppWideIncomingCall() {
       setBusy(false)
     }
   }
+
+  useEffect(() => {
+    const callId = searchParams.get('incomingCall')
+    const action = searchParams.get('callAction')
+    if (!callId || (action !== 'answer' && action !== 'reject') || !call || call.id !== callId || busy) return
+    const actionKey = `${callId}:${action}`
+    if (handledNativeActionRef.current === actionKey) return
+    handledNativeActionRef.current = actionKey
+    setSearchParams((current) => {
+      const next = new URLSearchParams(current)
+      next.delete('incomingCall')
+      next.delete('callAction')
+      return next
+    }, { replace: true })
+    void respond(action === 'answer')
+  }, [searchParams, call, busy, setSearchParams])
 
   if (!call) return null
   const groupCall = Boolean(call.group_id)
