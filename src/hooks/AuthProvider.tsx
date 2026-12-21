@@ -4,7 +4,7 @@ import { supabase } from '../utils/supabase'
 import { userFacingError } from '../utils/userFacingError'
 import type { ProfileRecord, ProfileUpdate } from '../types/app'
 import { getCached, setCached } from '../utils/performanceCache'
-import { unregisterPushNotifications } from '../utils/pushNotifications'
+import { registerNativePushToken, unregisterNativePushToken, unregisterPushNotifications } from '../utils/pushNotifications'
 
 const profileColumns = 'id,username,display_name,avatar_url,bio,location,is_verified,is_admin'
 
@@ -110,6 +110,44 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const user = session?.user
+
+  useEffect(() => {
+    if (!user?.id || !window.ConnectNative?.getFcmToken) return
+    let active = true
+    let attempts = 0
+    let retryTimer: number | undefined
+
+    const register = async () => {
+      if (!active) return
+      attempts += 1
+      try {
+        const registered = await registerNativePushToken(user.id)
+        if (registered && retryTimer !== undefined) {
+          window.clearInterval(retryTimer)
+          retryTimer = undefined
+        }
+      } catch (error) {
+        console.warn('Could not register native push token:', error)
+      }
+      if (attempts >= 6 && retryTimer !== undefined) {
+        window.clearInterval(retryTimer)
+        retryTimer = undefined
+      }
+    }
+
+    void register()
+    retryTimer = window.setInterval(() => { void register() }, 5_000)
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') void register()
+    }
+    document.addEventListener('visibilitychange', handleVisibility)
+
+    return () => {
+      active = false
+      if (retryTimer !== undefined) window.clearInterval(retryTimer)
+      document.removeEventListener('visibilitychange', handleVisibility)
+    }
+  }, [user?.id])
 
   async function refreshPrivacySettings() {
     if (!user?.id) return false
@@ -345,6 +383,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   async function signOut() {
     // Push cleanup is best-effort. A stale subscription must never trap the user
     // in an active session when the network or push endpoint is unavailable.
+    try {
+      await unregisterNativePushToken(user?.id ?? '')
+    } catch (error) {
+      console.warn('Could not unregister native push token during sign-out:', error)
+    }
     try {
       await unregisterPushNotifications()
     } catch (error) {

@@ -44,7 +44,7 @@ The Connect Supabase project contains the app's public-schema tables, RLS polici
 - Migrations are the schema history. Do not delete or rewrite applied migration files as routine cleanup.
 - Keep RLS enabled and preserve ownership/role checks. Do not drop tables, policies, functions, or indexes just because a linter reports low usage.
 - Internal event tables may intentionally have RLS enabled without client policies because they are accessed through trusted server-side code.
-- The native Android token table is `native_push_tokens`. It currently has zero rows. Android exposes `getFcmToken()` through its bridge, but the web frontend does not register it and `send-chat-push` does not dispatch Firebase Cloud Messaging. Native Answer/Reject actions also remain incomplete.
+- The native Android token table is `native_push_tokens`. The web frontend now registers the Android bridge token for a signed-in user and removes it during sign-out; the table had zero rows at audit time, so device-side registration still needs confirmation. `send-chat-push` does not dispatch Firebase Cloud Messaging, and native Answer/Reject actions remain incomplete.
 - The Supabase project also contains `kshanchitra_enquiries` and the `kshanchitra-admin` Edge Function. These belong to the separate photo-studio workflow and are out of scope for Connect cleanup. Do not modify or delete them.
 
 ### Source-of-truth notes

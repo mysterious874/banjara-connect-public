@@ -16,7 +16,7 @@ All functions except `username-auth` require a Supabase JWT at the gateway. Secr
 
 ## Native push status
 
-The `native_push_tokens` table exists with RLS, but currently has zero rows. Android exposes an FCM token through its JavaScript bridge, but the frontend does not yet register that token in Supabase, and `send-chat-push` does not dispatch FCM. Do not describe native incoming-call push as complete until registration, server-side FCM delivery, and answer/reject actions are implemented and device-tested.
+The `native_push_tokens` table exists with RLS. The frontend now upserts the Android bridge token for the signed-in user and attempts to remove it on sign-out; the table had zero rows at audit time, so verify registration on a physical Android device. `send-chat-push` still does not dispatch FCM. Do not describe native incoming-call push as complete until server-side FCM delivery and Answer/Reject actions are implemented and device-tested.
 
 ## Separate project boundary
 
