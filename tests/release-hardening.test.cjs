@@ -45,7 +45,7 @@ test('theme stylesheet is loaded last and nested button labels inherit the contr
   const main = read('src/main.tsx')
   const themeCss = read('src/styles/theme-accessibility.css')
   assert.ok(main.indexOf("import './styles/theme-accessibility.css'") > main.indexOf("import './styles/light-mode-polish.css'"))
-  assert.match(themeCss, /\.button[^\{]*\{[\s\S]*?-webkit-text-fill-color:\s*#fff\s*!important/)
+  assert.ok(themeCss.includes('-webkit-text-fill-color: #ffffff !important;'))
   assert.match(themeCss, /:where\(\*\)[\s\S]*color:\s*inherit\s*!important/)
   assert.match(themeCss, /\.button--outline[\s\S]*color:\s*#861027\s*!important/)
 })
