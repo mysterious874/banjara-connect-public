@@ -4,7 +4,7 @@ on:
   push:
     branches: [main, feat/connect-ui-redesign, feat/native-android-calling, fix/native-firebase-init-guard, chore/connect-codebase-cleanup]
   pull_request:
-    branches: [main, feat/native-android-calling]
+    branches: [main, feat/connect-ui-redesign, feat/native-android-calling]
   workflow_dispatch:
 
 permissions:
