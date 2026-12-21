@@ -2,9 +2,9 @@ name: Banjara Connect - Auto Health & Safe Repair
 
 on:
   push:
-    branches: [main, feat/connect-ui-redesign, feat/native-android-calling, feat/community-platform-suite, chore/connect-codebase-cleanup, release/final-hardening-audit]
+    branches: [main, feat/connect-ui-redesign, feat/native-android-calling, fix/native-firebase-init-guard, chore/connect-codebase-cleanup]
   pull_request:
-    branches: [main, feat/connect-ui-redesign, feat/native-android-calling, feat/community-platform-suite]
+    branches: [main, feat/connect-ui-redesign, feat/native-android-calling]
   workflow_dispatch:
 
 permissions:
@@ -34,6 +34,43 @@ jobs:
         id: locked_install
         run: npm ci
 
+      - name: Audit npm dependency advisories
+        shell: bash
+        run: |
+          npm audit --json > /tmp/connect-audit-all.json || true
+          npm audit --omit=dev --json > /tmp/connect-audit-production.json || true
+          node - <<'NODE'
+          const fs = require('node:fs')
+          for (const [label, file] of [
+            ['all', '/tmp/connect-audit-all.json'],
+            ['production', '/tmp/connect-audit-production.json'],
+          ]) {
+            try {
+              const report = JSON.parse(fs.readFileSync(file, 'utf8'))
+              console.log(`AUDIT_${label.toUpperCase()}_SUMMARY ${JSON.stringify(report.metadata?.vulnerabilities ?? {})}`)
+              for (const [name, item] of Object.entries(report.vulnerabilities ?? {})) {
+                console.log(`AUDIT_${label.toUpperCase()}_PACKAGE ${JSON.stringify({
+                  name,
+                  severity: item.severity,
+                  isDirect: item.isDirect,
+                  range: item.range,
+                  fixAvailable: item.fixAvailable,
+                })}`)
+              }
+            } catch (error) {
+              console.log(`AUDIT_${label.toUpperCase()}_UNAVAILABLE ${String(error)}`)
+            }
+          }
+          NODE
+
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Check Supabase push Edge Function
+        run: deno check --node-modules-dir=auto --no-lock supabase/functions/send-chat-push/index.ts
+
       - name: Build
         id: build
         run: npm run build
@@ -41,9 +78,9 @@ jobs:
       - name: Safe dependency recovery
         if: failure() && steps.locked_install.outcome == 'failure'
         run: |
-          echo "npm ci failed; retrying the exact committed lockfile from a clean install."
+          echo "npm ci failed; retrying with a clean dependency resolution."
           rm -rf node_modules
-          npm ci
+          npm install
           npm run build
 
       - name: Report
