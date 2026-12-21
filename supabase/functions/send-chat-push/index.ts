@@ -385,7 +385,20 @@ Deno.serve(async (request) => {
           sent += 1
         }
       }))
-      const native = await sendNativeCallPushes(admin, recipientIds, call, senderName)
+      let native: { configured: boolean; sent: number; failed: number; invalid: number }
+      try {
+        native = await sendNativeCallPushes(admin, recipientIds, call, senderName)
+      } catch (error) {
+        console.error("Native FCM delivery failed.", {
+          errorType: error instanceof Error ? error.name : "UnknownError",
+        })
+        native = {
+          configured: Boolean(Deno.env.get("FIREBASE_SERVICE_ACCOUNT_JSON")),
+          sent: 0,
+          failed: recipientIds.length,
+          invalid: 0,
+        }
+      }
       return jsonResponse({ sent, failed, duplicates, native })
     }
 
