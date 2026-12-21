@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Check, Phone, PhoneOff, Users, Video, X } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../../hooks/AuthProvider'
 import { supabase } from '../../utils/supabase'
 
@@ -21,6 +21,8 @@ export function AppWideIncomingCall() {
   const { session } = useAuth()
   const userId = session?.user.id
   const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const handledNativeActionRef = useRef('')
   const [call, setCall] = useState<IncomingCall | null>(null)
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
@@ -130,12 +132,14 @@ export function AppWideIncomingCall() {
     try {
       // A live community call is a join invitation, not a new answer to the call.
       if (!(accept && call.group_id && call.status === 'active')) {
-        const { error } = await supabase.from('call_sessions')
+        const { data: updatedCall, error } = await supabase.from('call_sessions')
           .update({
             status: accept ? 'active' : 'rejected',
             ...(accept ? { answered_at: new Date().toISOString() } : { ended_at: new Date().toISOString() }),
           }).eq('id', call.id).eq('status', 'ringing')
+          .select('id').maybeSingle()
         if (error) throw error
+        if (!updatedCall) throw new Error('This call is no longer ringing.')
       }
       setCall(null)
       if (accept) {
@@ -159,6 +163,22 @@ export function AppWideIncomingCall() {
       setBusy(false)
     }
   }
+
+  useEffect(() => {
+    const callId = searchParams.get('incomingCall')
+    const action = searchParams.get('callAction')
+    if (!callId || (action !== 'answer' && action !== 'reject') || !call || call.id !== callId || busy) return
+    const actionKey = `${callId}:${action}`
+    if (handledNativeActionRef.current === actionKey) return
+    handledNativeActionRef.current = actionKey
+    setSearchParams((current) => {
+      const next = new URLSearchParams(current)
+      next.delete('incomingCall')
+      next.delete('callAction')
+      return next
+    }, { replace: true })
+    void respond(action === 'answer')
+  }, [searchParams, call, busy, setSearchParams])
 
   if (!call) return null
   const groupCall = Boolean(call.group_id)
