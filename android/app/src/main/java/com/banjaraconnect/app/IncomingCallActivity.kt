@@ -14,6 +14,7 @@ class IncomingCallActivity : Activity() {
         const val EXTRA_CALL_ID = "call_id"
         const val EXTRA_CALLER = "caller_name"
         const val EXTRA_CALL_TYPE = "call_type"
+        const val EXTRA_CALL_ACTION = "call_action"
     }
 
     private var callNotificationId: Int = 0
@@ -35,19 +36,12 @@ class IncomingCallActivity : Activity() {
         callTypeLabel = TextView(this).apply { textSize = 14f; setPadding(0, 0, 0, 24) }
         root.addView(callTypeLabel)
         root.addView(Button(this).apply {
-            text = "Open Connect"
-            setOnClickListener {
-                val openApp = Intent(this@IncomingCallActivity, MainActivity::class.java).apply {
-                    putExtra(MainActivity.EXTRA_INCOMING_CALL_ID, currentCallId)
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                }
-                startActivity(openApp)
-                finish()
-            }
+            text = "Answer"
+            setOnClickListener { openConnect("answer") }
         })
         root.addView(Button(this).apply {
-            text = "Dismiss"
-            setOnClickListener { finish() }
+            text = "Reject"
+            setOnClickListener { openConnect("reject") }
         })
         setContentView(root)
 
@@ -79,6 +73,18 @@ class IncomingCallActivity : Activity() {
         return true
     }
 
+    private fun openConnect(action: String) {
+        if (currentCallId.isBlank()) return
+        stopRinging()
+        val openApp = Intent(this, MainActivity::class.java).apply {
+            putExtra(MainActivity.EXTRA_INCOMING_CALL_ID, currentCallId)
+            putExtra(MainActivity.EXTRA_INCOMING_CALL_ACTION, action)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        }
+        startActivity(openApp)
+        finish()
+    }
+
     private fun startRinging() {
         try {
             ContextCompat.startForegroundService(this, Intent(this, CallRingtoneService::class.java))
@@ -92,10 +98,9 @@ class IncomingCallActivity : Activity() {
         getSystemService(android.app.NotificationManager::class.java).cancel(callNotificationId)
     }
 
-    @Deprecated("Deprecated in Android API; retained to stop call audio on Back.")
+    @Deprecated("Deprecated Android activity result API; retained to stop call audio on Back.")
     override fun onBackPressed() {
-        stopRinging()
-        super.onBackPressed()
+        openConnect("reject")
     }
 
     override fun onDestroy() {

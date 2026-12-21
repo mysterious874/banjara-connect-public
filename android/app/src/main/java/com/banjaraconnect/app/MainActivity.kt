@@ -176,8 +176,15 @@ class MainActivity : Activity() {
 
     private fun loadConnect(source: Intent?) {
         val callId = source?.getStringExtra(EXTRA_INCOMING_CALL_ID)
+        val callAction = source?.getStringExtra(EXTRA_INCOMING_CALL_ACTION)
+            ?.takeIf { it == "answer" || it == "reject" }
+        if (callAction != null && !callId.isNullOrBlank()) {
+            stopService(Intent(this, CallRingtoneService::class.java))
+            getSystemService(NotificationManager::class.java).cancel(callId.hashCode())
+        }
         val target = if (!callId.isNullOrBlank()) {
-            "$CONNECT_URL/calls?incomingCall=${Uri.encode(callId)}"
+            val actionQuery = callAction?.let { "&callAction=$it" }.orEmpty()
+            "$CONNECT_URL/calls?incomingCall=${Uri.encode(callId)}$actionQuery"
         } else CONNECT_URL
         webView.loadUrl(target)
     }
@@ -214,6 +221,7 @@ class MainActivity : Activity() {
         private const val PREFS = "connect_native"
         private const val FCM_TOKEN = "fcm_token"
         const val EXTRA_INCOMING_CALL_ID = "incoming_call_id"
+        const val EXTRA_INCOMING_CALL_ACTION = "incoming_call_action"
         private const val REQUEST_NOTIFICATIONS = 1001
         private const val REQUEST_WEB_MEDIA = 1002
         private const val FILE_CHOOSER_REQUEST = 1003

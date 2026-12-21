@@ -4,7 +4,7 @@ import { supabase } from '../utils/supabase'
 import { userFacingError } from '../utils/userFacingError'
 import type { ProfileRecord, ProfileUpdate } from '../types/app'
 import { getCached, setCached } from '../utils/performanceCache'
-import { unregisterPushNotifications } from '../utils/pushNotifications'
+import { unregisterNativePushToken, unregisterPushNotifications } from '../utils/pushNotifications'
 
 declare global { interface Window { ConnectNative?: { getFcmToken: () => string } } }
 
@@ -139,9 +139,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       void registerNativeToken()
     }, 2500)
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') void registerNativeToken()
+    }
+    document.addEventListener('visibilitychange', onVisible)
     return () => {
       cancelled = true
       window.clearInterval(intervalId)
+      document.removeEventListener('visibilitychange', onVisible)
     }
   }, [user?.id])
 
@@ -379,6 +384,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   async function signOut() {
     // Push cleanup is best-effort. A stale subscription must never trap the user
     // in an active session when the network or push endpoint is unavailable.
+    try {
+      await unregisterNativePushToken(user?.id ?? '')
+    } catch (error) {
+      console.warn('Could not unregister native push token during sign-out:', error)
+    }
     try {
       await unregisterPushNotifications()
     } catch (error) {

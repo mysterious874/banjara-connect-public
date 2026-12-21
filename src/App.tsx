@@ -1,5 +1,5 @@
 import { Component, lazy, Suspense, useEffect, useState, type ErrorInfo, type ReactNode } from 'react'
-import { Route, Routes, useNavigate } from 'react-router-dom'
+import { Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { AppLayout } from './layouts/AppLayout'
 import { Loading } from './components/ui'
 
@@ -125,8 +125,13 @@ class AppErrorBoundary extends Component<{ children: ReactNode }, { error: Error
 export default function App() {
   useWarmRouteModules()
   const navigate = useNavigate()
+  const location = useLocation()
+  const nativeCallAction = location.pathname === '/calls' &&
+    Boolean(location.search) &&
+    ['answer', 'reject'].includes(new URLSearchParams(location.search).get('callAction') ?? '') &&
+    Boolean(new URLSearchParams(location.search).get('incomingCall'))
   const [showStartupIntro, setShowStartupIntro] = useState(() => {
-    return window.sessionStorage.getItem('connect-startup-intro-seen') !== '1'
+    return !nativeCallAction && window.sessionStorage.getItem('connect-startup-intro-seen') !== '1'
   })
 
   useEffect(() => {

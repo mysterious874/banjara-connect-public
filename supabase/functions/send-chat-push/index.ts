@@ -1,6 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts"
 import webpush from "npm:web-push@3.6.7"
-import { createClient } from "jsr:@supabase/supabase-js@2"
+import { sendNativeCallPushes } from "./fcm.ts"
+import { createClient, type SupabaseClient } from "jsr:@supabase/supabase-js@2"
 import {
   claimPushDelivery,
   isPermanentPushFailure,
@@ -17,6 +18,8 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 }
+
+type AdminClient = SupabaseClient<any, any, any, any, any>
 
 const notificationColumns = "id,user_id,actor_id,type,post_id,comment_id,message_id,group_id,group_message_id,group_join_request_id,story_id,created_at"
 
@@ -96,7 +99,7 @@ function notificationBody(content: string, fallback: string) {
 }
 
 async function loadNotificationRows(
-  admin: ReturnType<typeof createClient>,
+  admin: AdminClient,
   actorId: string,
   event: PushEvent,
 ) {
@@ -130,7 +133,7 @@ async function loadNotificationRows(
 }
 
 async function claimDelivery(
-  admin: ReturnType<typeof createClient>,
+  admin: AdminClient,
   eventId: string,
   subscriptionId: string,
 ) {
@@ -205,7 +208,7 @@ function createPayload(
 }
 
 async function deliverNotifications(
-  admin: ReturnType<typeof createClient>,
+  admin: AdminClient,
   notifications: NotificationRow[],
   senderId: string,
   senderName: string,
@@ -384,7 +387,21 @@ Deno.serve(async (request) => {
           sent += 1
         }
       }))
-      return jsonResponse({ sent, failed, duplicates })
+      let native: { configured: boolean; sent: number; failed: number; invalid: number }
+      try {
+        native = await sendNativeCallPushes(admin, recipientIds, call, senderName)
+      } catch (error) {
+        console.error("Native FCM delivery failed.", {
+          errorType: error instanceof Error ? error.name : "UnknownError",
+        })
+        native = {
+          configured: Boolean(Deno.env.get("FIREBASE_SERVICE_ACCOUNT_JSON")),
+          sent: 0,
+          failed: recipientIds.length,
+          invalid: 0,
+        }
+      }
+      return jsonResponse({ sent, failed, duplicates, native })
     }
 
     if (requestBody && typeof requestBody === "object" && !Array.isArray(requestBody) &&
