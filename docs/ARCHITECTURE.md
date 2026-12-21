@@ -13,6 +13,7 @@
 | `src/pages/AuthPages.tsx` | Splash, login, and signup screens. |
 | `src/pages/CommunityHubPage.tsx` | Moderated community resources: events, jobs, education, businesses, and help requests. |
 | `src/pages/CommunityGuidelinesPage.tsx` | Community conduct, privacy, safety, and moderation guidance. |
+| `src/pages/CallsPage.tsx` | Standalone, lazy-loaded calls list and call-invite controls. |
 | `src/pages/CreatePostDestinationPage.tsx` | Create-post destination and composer flow. |
 | `src/utils/` | Supabase data access, media, push, realtime, caching, and validation helpers. |
 | `src/types/app.ts` | Shared TypeScript data types. |
@@ -75,4 +76,4 @@ The Android project lives under `android/` on `feat/native-android-calling`, not
 
 ### Next maintainability target
 
-`src/pages/Pages.tsx` and `src/styles/global.css` are large files. They should be split by feature/style domain in small, test-backed steps. This cleanup does not rewrite them because a broad mechanical move could silently change route behavior, CSS cascade, authentication, media handling, or calling.
+`src/pages/Pages.tsx` and `src/styles/global.css` are large files. `CallsPage` has been extracted into `src/pages/CallsPage.tsx` and is lazy-loaded directly by `src/App.tsx`; its data loading and call controls were moved without changing behavior. Continue splitting the remaining page modules by feature in small, test-backed steps. Keep the stylesheet cascade intact; broad mechanical moves could silently change route behavior, authentication, media handling, or calling.
