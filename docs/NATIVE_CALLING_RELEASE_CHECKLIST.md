@@ -40,7 +40,7 @@ A successful CI build is not a substitute for the physical-device checks above. 
 
 ## Android release signing
 
-The Android Gradle build now compiles both an APK and a Play Store App Bundle (AAB) candidate. It supports a local, untracked `android/keystore.properties` file or protected GitHub Actions secrets:
+The Android Gradle build now compiles both an APK and a Play Store App Bundle (AAB) candidate. It supports a local, untracked `android/keystore.properties` file (with `storeFile` pointing to a keystore inside `android/app/`) or protected GitHub Actions secrets:
 
 - `CONNECT_RELEASE_KEYSTORE_BASE64`
 - `CONNECT_RELEASE_STORE_PASSWORD`
