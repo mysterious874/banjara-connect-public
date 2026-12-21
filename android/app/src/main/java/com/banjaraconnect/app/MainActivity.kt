@@ -11,6 +11,9 @@ import android.webkit.JavascriptInterface
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.webkit.WebChromeClient
+import android.webkit.PermissionRequest
+import android.webkit.ValueCallback
 import androidx.core.app.ActivityCompat
 import android.content.pm.PackageManager
 import com.google.firebase.FirebaseApp
@@ -18,6 +21,9 @@ import com.google.firebase.messaging.FirebaseMessaging
 
 class MainActivity : Activity() {
     private lateinit var webView: WebView
+    private var pendingFileChooser: ValueCallback<Array<Uri>>? = null
+    private var pendingWebPermissionRequest: PermissionRequest? = null
+    private var pendingWebResources: Array<String> = emptyArray()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -30,6 +36,45 @@ class MainActivity : Activity() {
             settings.allowFileAccess = false
             settings.allowContentAccess = false
             addJavascriptInterface(NativeBridge(), "ConnectNative")
+            webChromeClient = object : WebChromeClient() {
+                override fun onShowFileChooser(
+                    view: WebView?,
+                    filePathCallback: ValueCallback<Array<Uri>>?,
+                    fileChooserParams: FileChooserParams?
+                ): Boolean {
+                    val currentUri = view?.url?.let(Uri::parse)
+                    if (currentUri?.scheme != "https" || currentUri.host != CONNECT_HOST) {
+                        filePathCallback?.onReceiveValue(null)
+                        return false
+                    }
+                    pendingFileChooser?.onReceiveValue(null)
+                    pendingFileChooser = filePathCallback ?: return false
+                    return try {
+                        val chooserIntent = fileChooserParams?.createIntent()
+                            ?: Intent(Intent.ACTION_GET_CONTENT).apply {
+                                addCategory(Intent.CATEGORY_OPENABLE)
+                                type = "*/*"
+                            }
+                        startActivityForResult(chooserIntent, FILE_CHOOSER_REQUEST)
+                        true
+                    } catch (_: Exception) {
+                        pendingFileChooser?.onReceiveValue(null)
+                        pendingFileChooser = null
+                        false
+                    }
+                }
+
+                override fun onPermissionRequest(request: PermissionRequest) {
+                    runOnUiThread { handleWebPermissionRequest(request) }
+                }
+
+                override fun onPermissionRequestCanceled(request: PermissionRequest) {
+                    if (pendingWebPermissionRequest == request) {
+                        pendingWebPermissionRequest = null
+                        pendingWebResources = emptyArray()
+                    }
+                }
+            }
             webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                     val uri = request.url
@@ -44,6 +89,63 @@ class MainActivity : Activity() {
         }
         setContentView(webView)
         loadConnect(intent)
+    }
+
+    private fun handleWebPermissionRequest(request: PermissionRequest) {
+        if (request.origin.scheme != "https" || request.origin.host != CONNECT_HOST) {
+            request.deny()
+            return
+        }
+
+        val resources = request.resources.filter {
+            it == PermissionRequest.RESOURCE_AUDIO_CAPTURE ||
+                it == PermissionRequest.RESOURCE_VIDEO_CAPTURE
+        }.toTypedArray()
+        if (resources.isEmpty()) {
+            request.deny()
+            return
+        }
+
+        val requiredPermissions = buildList {
+            if (resources.contains(PermissionRequest.RESOURCE_AUDIO_CAPTURE)) add(Manifest.permission.RECORD_AUDIO)
+            if (resources.contains(PermissionRequest.RESOURCE_VIDEO_CAPTURE)) add(Manifest.permission.CAMERA)
+        }
+        val missingPermissions = requiredPermissions.filter {
+            checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED
+        }
+        if (missingPermissions.isEmpty()) {
+            request.grant(resources)
+            return
+        }
+
+        pendingWebPermissionRequest?.deny()
+        pendingWebPermissionRequest = request
+        pendingWebResources = resources
+        ActivityCompat.requestPermissions(this, missingPermissions.toTypedArray(), REQUEST_WEB_MEDIA)
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode != REQUEST_WEB_MEDIA) return
+
+        val request = pendingWebPermissionRequest
+        val resources = pendingWebResources
+        pendingWebPermissionRequest = null
+        pendingWebResources = emptyArray()
+        if (request == null) return
+
+        val allGranted = grantResults.isNotEmpty() &&
+            grantResults.all { it == PackageManager.PERMISSION_GRANTED }
+        if (allGranted) request.grant(resources) else request.deny()
+    }
+
+    @Deprecated("Deprecated Android activity result API; WebView file chooser requires this callback.")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != FILE_CHOOSER_REQUEST) return
+        val result = WebChromeClient.FileChooserParams.parseResult(resultCode, data)
+        pendingFileChooser?.onReceiveValue(result)
+        pendingFileChooser = null
     }
 
     private fun refreshFcmTokenIfConfigured() {
@@ -98,6 +200,14 @@ class MainActivity : Activity() {
         if (::webView.isInitialized && webView.canGoBack()) webView.goBack() else super.onBackPressed()
     }
 
+    override fun onDestroy() {
+        pendingFileChooser?.onReceiveValue(null)
+        pendingFileChooser = null
+        pendingWebPermissionRequest?.deny()
+        pendingWebPermissionRequest = null
+        super.onDestroy()
+    }
+
     companion object {
         private const val CONNECT_HOST = "banjara-connect-public.vercel.app"
         private const val CONNECT_URL = "https://banjara-connect-public.vercel.app"
@@ -105,5 +215,7 @@ class MainActivity : Activity() {
         private const val FCM_TOKEN = "fcm_token"
         const val EXTRA_INCOMING_CALL_ID = "incoming_call_id"
         private const val REQUEST_NOTIFICATIONS = 1001
+        private const val REQUEST_WEB_MEDIA = 1002
+        private const val FILE_CHOOSER_REQUEST = 1003
     }
 }
