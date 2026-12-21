@@ -49,7 +49,7 @@ The Connect Supabase project contains the app's public-schema tables, RLS polici
 
 ### Source-of-truth notes
 
-- The active Supabase project has 59 applied migration versions, while the current production branch contains 29 migration files. This is migration-source drift, not a runtime failure. Do not reset the database or add schema migrations until the missing historical SQL has been restored/reconciled.
+- The active Supabase project has 60 applied migration versions, while the current production branch contains 29 migration files. Thirty-eight remote version prefixes do not have an exact matching filename in the current branch. Some may be timestamp/name mismatches rather than missing schema logic. This is migration-source drift, not a runtime failure. Do not reset the database or add schema migrations until the history is reconciled.
 - The deployed source for all seven Connect Edge Functions is tracked under `supabase/functions/`; gateway JWT settings are recorded in `supabase/config.toml`. `username-auth` intentionally has `verify_jwt = false`; all other Connect functions require JWT verification.
 - The project has 33 public tables with RLS enabled. The security advisor reports 29 SECURITY DEFINER functions with explicit search paths and none executable by the `anon` role; 20 are executable by `authenticated`. Three internal event tables intentionally have no client-facing policies.
 - Storage has five Connect buckets. Profile avatars are public-read; stories, chat media, group media and community media are private and have owner/member access policies.
