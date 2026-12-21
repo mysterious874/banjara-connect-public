@@ -5,3 +5,7 @@ dist
 .env*
 !.env.example
 android/app/google-services.json
+
+android/keystore.properties
+android/app/connect-release.jks
+android/app/build/
