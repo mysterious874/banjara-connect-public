@@ -391,3 +391,59 @@ html.theme-dark textarea::placeholder {
   opacity: 1 !important;
 }
 html.theme-dark svg { opacity: 1 !important; }
+
+
+/* Final light-theme contrast layer: keep secondary controls and surface text readable. */
+html.theme-light :is(
+  button:not(.button):not(.button--primary):not(.button--danger):not(.bottom-nav__item--create):not(.call-invite-button):not(.media-preview-close),
+  [role="button"]:not(.button):not(.call-invite-button),
+  .post-action,
+  .tabs__item,
+  .bottom-nav__item,
+  .icon-button,
+  .post-card__options-menu button,
+  .search-bar button
+) {
+  color: #3b2027 !important;
+  -webkit-text-fill-color: #3b2027 !important;
+}
+html.theme-light :is(.button--outline, .button--quiet) {
+  color: #861027 !important;
+  -webkit-text-fill-color: #861027 !important;
+}
+html.theme-light :is(
+  .post-card__text,
+  .post-card__meta,
+  .post-card__author > span > span,
+  .user-card__copy > span,
+  .page-heading p,
+  .home-intro p,
+  .micro-note,
+  .field__error,
+  .check-row,
+  .empty-state,
+  .helper-text,
+  .caption,
+  .description,
+  .modal p,
+  .dialog p
+) {
+  color: #55434a !important;
+}
+html.theme-light :is(.tabs__item.is-active, .bottom-nav__item.is-active, .text-link, a:not(.button)) {
+  color: #970d29 !important;
+}
+html.theme-light :is(input, textarea, select, option, [contenteditable="true"]) {
+  color: #24191b !important;
+  -webkit-text-fill-color: #24191b !important;
+}
+html.theme-light :is(input::placeholder, textarea::placeholder) {
+  color: #76636a !important;
+  -webkit-text-fill-color: #76636a !important;
+  opacity: 1 !important;
+}
+html.theme-light button:disabled,
+html.theme-light [role="button"][aria-disabled="true"] {
+  color: #62545a !important;
+  opacity: .82 !important;
+}
