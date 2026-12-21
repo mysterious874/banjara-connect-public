@@ -76,7 +76,9 @@ function contrastRatio(foreground, background) {
 
 test('Connect light and dark theme text pairs meet WCAG AA contrast', () => {
   const pairs = [
-    ['#ffffff', '#b5122b'],\n    ['#ffffff', '#c92b45'],\n    ['#ffffff', '#9b1d33'],
+    ['#ffffff', '#b5122b'],
+    ['#ffffff', '#c92b45'],
+    ['#ffffff', '#9b1d33'],
     ['#ffffff', '#870d22'],
     ['#861027', '#ffffff'],
     ['#492630', '#ffffff'],
