@@ -54,6 +54,10 @@ jobs:
         shell: bash
         run: |
           if [ -n "$CONNECT_RELEASE_KEYSTORE_BASE64" ]; then
+            if [ -z "$CONNECT_RELEASE_STORE_PASSWORD" ] || [ -z "$CONNECT_RELEASE_KEY_ALIAS" ] || [ -z "$CONNECT_RELEASE_KEY_PASSWORD" ]; then
+              echo "Release keystore is present but one or more signing values are missing."
+              exit 1
+            fi
             printf '%s' "$CONNECT_RELEASE_KEYSTORE_BASE64" | base64 --decode > app/connect-release.jks
             {
               echo "storeFile=connect-release.jks"
@@ -63,11 +67,18 @@ jobs:
             } > keystore.properties
             echo "Release signing configured from protected GitHub Actions secrets."
           else
-            echo "No release keystore configured; the release APK will be unsigned."
+            if [ -n "$CONNECT_RELEASE_STORE_PASSWORD$CONNECT_RELEASE_KEY_ALIAS$CONNECT_RELEASE_KEY_PASSWORD" ]; then
+              echo "Signing passwords/alias were supplied without a keystore."
+              exit 1
+            fi
+            echo "No release keystore configured; release outputs will be unsigned."
           fi
       - name: Compile release APK candidate
         working-directory: android
         run: gradle :app:assembleRelease
+      - name: Compile Play Store App Bundle candidate
+        working-directory: android
+        run: gradle :app:bundleRelease
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
@@ -80,5 +91,12 @@ jobs:
         with:
           name: connect-android-release-candidate
           path: android/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload Play Store App Bundle candidate
+        uses: actions/upload-artifact@v4
+        with:
+          name: connect-android-aab-candidate
+          path: android/app/build/outputs/bundle/release/*.aab
           if-no-files-found: error
           retention-days: 7
