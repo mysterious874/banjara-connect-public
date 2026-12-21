@@ -138,3 +138,11 @@ test('dark theme uses softer AA-compliant text and accent colors', () => {
   assert.match(themeCss, /html\.theme-dark \.button--outline[\s\S]*?color:\s*#e56a80\s*!important/)
   assert.match(themeCss, /html\.theme-dark \.button--quiet[\s\S]*?color:\s*#e56a80\s*!important/)
 })
+
+
+test('native call action query is handled by the global incoming-call component', () => {
+  const incoming = read('src/components/calling/AppWideIncomingCall.tsx')
+  assert.match(incoming, /searchParams\.get\('incomingCall'\)/)
+  assert.match(incoming, /searchParams\.get\('callAction'\)/)
+  assert.match(incoming, /respond\(action === 'answer'\)/)
+})
