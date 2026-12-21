@@ -62,3 +62,38 @@ test('stored theme preference is validated before applying document theme classe
   const main = read('src/main.tsx')
   assert.match(main, /stored === 'light' \|\| stored === 'dark' \|\| stored === 'system'/)
 })
+
+
+function contrastRatio(foreground, background) {
+  const luminance = (hex) => {
+    const rgb = hex.replace('#', '').match(/.{2}/g).map((value) => parseInt(value, 16) / 255)
+    const linear = rgb.map((value) => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4)
+    return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+  }
+  const values = [luminance(foreground), luminance(background)].sort((a, b) => b - a)
+  return (values[0] + 0.05) / (values[1] + 0.05)
+}
+
+test('Connect light and dark theme text pairs meet WCAG AA contrast', () => {
+  const pairs = [
+    ['#ffffff', '#b5122b'],
+    ['#ffffff', '#870d22'],
+    ['#861027', '#ffffff'],
+    ['#492630', '#ffffff'],
+    ['#24191b', '#ffffff'],
+    ['#6b5559', '#ffffff'],
+    ['#76636a', '#ffffff'],
+    ['#e9e2e4', '#15181d'],
+    ['#ff8293', '#15181d'],
+  ]
+  for (const [foreground, background] of pairs) {
+    assert.ok(contrastRatio(foreground, background) >= 4.5, `insufficient contrast: ${foreground} on ${background}`)
+  }
+})
+
+test('light theme uses the Connect maroon palette instead of legacy gold buttons', () => {
+  const themeCss = read('src/styles/theme-accessibility.css')
+  assert.match(themeCss, /html\.theme-light \.button,[\s\S]*?background:\s*#b5122b\s*!important/)
+  assert.match(themeCss, /html\.theme-light \.button--outline[\s\S]*?color:\s*#861027\s*!important/)
+  assert.match(themeCss, /html\.theme-light body[\s\S]*?#fff7f8\s*!important/)
+})
