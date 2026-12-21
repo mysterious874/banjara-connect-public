@@ -413,3 +413,17 @@ html.theme-light .pwa-status {
 html.theme-light .field__error {
   color: #a30d26 !important;
 }
+
+
+/* Controls that sit on intentionally dark media overlays must stay white even
+   when the app-wide light theme is active. */
+html.theme-light :is(
+  .chat-media-viewer__head button,
+  .chat-media-viewer__head a,
+  .story-fullscreen__view-button,
+  .chat-forward-modal__footer > button
+) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  text-shadow: none !important;
+}
