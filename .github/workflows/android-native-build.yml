@@ -21,6 +21,10 @@ jobs:
     runs-on: ubuntu-latest
     env:
       ANDROID_GOOGLE_SERVICES_JSON: ${{ secrets.ANDROID_GOOGLE_SERVICES_JSON }}
+      CONNECT_RELEASE_KEYSTORE_BASE64: ${{ secrets.CONNECT_RELEASE_KEYSTORE_BASE64 }}
+      CONNECT_RELEASE_STORE_PASSWORD: ${{ secrets.CONNECT_RELEASE_STORE_PASSWORD }}
+      CONNECT_RELEASE_KEY_ALIAS: ${{ secrets.CONNECT_RELEASE_KEY_ALIAS }}
+      CONNECT_RELEASE_KEY_PASSWORD: ${{ secrets.CONNECT_RELEASE_KEY_PASSWORD }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -45,10 +49,36 @@ jobs:
       - name: Compile debug APK
         working-directory: android
         run: gradle :app:assembleDebug
+      - name: Configure release signing
+        working-directory: android
+        shell: bash
+        run: |
+          if [ -n "$CONNECT_RELEASE_KEYSTORE_BASE64" ]; then
+            printf '%s' "$CONNECT_RELEASE_KEYSTORE_BASE64" | base64 --decode > app/connect-release.jks
+            {
+              echo "storeFile=connect-release.jks"
+              echo "storePassword=$CONNECT_RELEASE_STORE_PASSWORD"
+              echo "keyAlias=$CONNECT_RELEASE_KEY_ALIAS"
+              echo "keyPassword=$CONNECT_RELEASE_KEY_PASSWORD"
+            } > keystore.properties
+            echo "Release signing configured from protected GitHub Actions secrets."
+          else
+            echo "No release keystore configured; the release APK will be unsigned."
+          fi
+      - name: Compile release APK candidate
+        working-directory: android
+        run: gradle :app:assembleRelease
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
           name: connect-android-debug
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload release APK candidate
+        uses: actions/upload-artifact@v4
+        with:
+          name: connect-android-release-candidate
+          path: android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
           retention-days: 7
