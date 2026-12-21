@@ -34,6 +34,35 @@ jobs:
         id: locked_install
         run: npm ci
 
+      - name: Audit npm dependency advisories
+        shell: bash
+        run: |
+          npm audit --json > /tmp/connect-audit-all.json || true
+          npm audit --omit=dev --json > /tmp/connect-audit-production.json || true
+          node - <<'NODE'
+          const fs = require('node:fs')
+          for (const [label, file] of [
+            ['all', '/tmp/connect-audit-all.json'],
+            ['production', '/tmp/connect-audit-production.json'],
+          ]) {
+            try {
+              const report = JSON.parse(fs.readFileSync(file, 'utf8'))
+              console.log(`AUDIT_${label.toUpperCase()}_SUMMARY ${JSON.stringify(report.metadata?.vulnerabilities ?? {})}`)
+              for (const [name, item] of Object.entries(report.vulnerabilities ?? {})) {
+                console.log(`AUDIT_${label.toUpperCase()}_PACKAGE ${JSON.stringify({
+                  name,
+                  severity: item.severity,
+                  isDirect: item.isDirect,
+                  range: item.range,
+                  fixAvailable: item.fixAvailable,
+                })}`)
+              }
+            } catch (error) {
+              console.log(`AUDIT_${label.toUpperCase()}_UNAVAILABLE ${String(error)}`)
+            }
+          }
+          NODE
+
       - name: Set up Deno
         uses: denoland/setup-deno@v2
         with:
