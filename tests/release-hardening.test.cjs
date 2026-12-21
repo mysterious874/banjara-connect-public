@@ -58,6 +58,7 @@ test('native incoming call actions are carried from Android to the authenticated
   const service = read('android/app/src/main/java/com/banjaraconnect/app/ConnectMessagingService.kt')
   const main = read('android/app/src/main/java/com/banjaraconnect/app/MainActivity.kt')
   const incoming = read('src/components/calling/AppWideIncomingCall.tsx')
+  const app = read('src/App.tsx')
   assert.match(activity, /text = "Answer"/)
   assert.match(activity, /text = "Reject"/)
   assert.match(activity, /EXTRA_INCOMING_CALL_ACTION, action/)
@@ -67,6 +68,7 @@ test('native incoming call actions are carried from Android to the authenticated
   assert.match(main, /callAction=\$it/)
   assert.match(incoming, /searchParams\.get\('callAction'\)/)
   assert.match(incoming, /respond\(action === 'answer'\)/)
+  assert.match(app, /!nativeCallAction/)
 })
 
 test('native FCM token is removed from the signed-in account during sign-out', () => {
