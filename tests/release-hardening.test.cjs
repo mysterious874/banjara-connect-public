@@ -39,3 +39,26 @@ test('production build runs the automated test suite before typecheck and bundli
   assert.equal(pkg.scripts.test, 'node --test tests/*.test.cjs')
   assert.match(pkg.scripts.build, /^npm test && tsc --noEmit && vite build$/)
 })
+
+
+test('theme stylesheet is loaded last and nested button labels inherit the control foreground', () => {
+  const main = read('src/main.tsx')
+  const themeCss = read('src/styles/theme-accessibility.css')
+  assert.ok(main.indexOf("import './styles/theme-accessibility.css'") > main.indexOf("import './styles/light-mode-polish.css'"))
+  assert.match(themeCss, /\.button[^\{]*\{[\s\S]*?-webkit-text-fill-color:\s*#fff\s*!important/)
+  assert.match(themeCss, /:where\(\*\)[\s\S]*color:\s*inherit\s*!important/)
+  assert.match(themeCss, /\.button--outline[\s\S]*color:\s*#861027\s*!important/)
+})
+
+test('PWA cache recovery only runs for stale module or chunk loading failures', () => {
+  const html = read('index.html')
+  assert.match(html, /failed to fetch dynamically imported module/)
+  assert.match(html, /failedModuleScript/)
+  assert.match(html, /isStaleModuleError\(event\.reason\)/)
+  assert.doesNotMatch(html, /unhandledrejection',\s*\(\)\s*=>\s*void recover\(\)/)
+})
+
+test('stored theme preference is validated before applying document theme classes', () => {
+  const main = read('src/main.tsx')
+  assert.match(main, /stored === 'light' \|\| stored === 'dark' \|\| stored === 'system'/)
+})
