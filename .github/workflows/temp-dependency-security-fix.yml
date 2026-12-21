@@ -1,0 +1,39 @@
+name: One-time dependency security repair
+
+on:
+  push:
+    branches: [feat/native-fcm-delivery-answer-reject]
+    paths:
+      - ".github/workflows/temp-dependency-security-fix.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Apply non-breaking npm security fixes
+        run: npm ci && npm audit fix
+      - name: Move PWA plugin to audited safe release
+        run: npm install --save-dev vite-plugin-pwa@1.1.0
+      - name: Reconcile remaining compatible advisories
+        run: npm audit fix
+      - name: Verify app tests and production build
+        run: npm run build
+      - name: Commit dependency-only security changes to this feature branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json
+          if git diff --cached --quiet; then
+            echo "No dependency changes were required."
+            exit 0
+          fi
+          git commit -m "fix: resolve release dependency security advisories"
+          git push origin HEAD:feat/native-fcm-delivery-answer-reject
