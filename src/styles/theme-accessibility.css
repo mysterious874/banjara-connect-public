@@ -27,11 +27,11 @@ html.theme-dark {
   --bc-maroon: #ef536b;
   --bc-maroon-dark: #c92b45;
   --bc-orange: #ef536b;
-  --bc-gold: #ff7184;
+  --bc-gold: #e56a80;
   --bc-cream: #0b0d10;
   --bc-paper: #15181d;
   --bc-white: #20242a;
-  --bc-text: #f5f2f3;
+  --bc-text: #e9e2e4;
   --bc-muted: #aaa2a5;
   --bc-line: #292d33;
   --bc-soft: #20242a;
@@ -141,8 +141,8 @@ html.theme-dark :is(
 }
 
 html.theme-dark :is(button.button--outline, a.button--outline, [role="button"].button--outline, button.button--quiet, a.button--quiet, [role="button"].button--quiet) {
-  color: #ff8293 !important;
-  -webkit-text-fill-color: #ff8293 !important;
+  color: #e56a80 !important;
+  -webkit-text-fill-color: #e56a80 !important;
 }
 
 html.theme-dark :is(
@@ -170,8 +170,8 @@ html.theme-light :is(.tabs__item.is-active, .bottom-nav__item.is-active, .post-a
   -webkit-text-fill-color: #a30d26 !important;
 }
 html.theme-dark :is(.tabs__item.is-active, .bottom-nav__item.is-active, .post-action.is-liked, .post-action.is-saved) {
-  color: #ff8293 !important;
-  -webkit-text-fill-color: #ff8293 !important;
+  color: #e56a80 !important;
+  -webkit-text-fill-color: #e56a80 !important;
 }
 
 /* Readable input text, placeholders, and visible keyboard focus in both themes. */
@@ -186,9 +186,9 @@ html.theme-light :is(input, textarea)::placeholder {
   opacity: 1;
 }
 html.theme-dark :is(input, textarea, select, option, [contenteditable="true"]) {
-  color: #f5f2f3 !important;
-  -webkit-text-fill-color: #f5f2f3 !important;
-  caret-color: #ff7184;
+  color: #e9e2e4 !important;
+  -webkit-text-fill-color: #e9e2e4 !important;
+  caret-color: #e56a80;
 }
 html.theme-dark :is(input, textarea)::placeholder {
   color: #aaa2a5 !important;
@@ -435,7 +435,7 @@ html.theme-dark {
   --bc-maroon: #c92b45;
   --bc-maroon-dark: #9b1d33;
   --bc-orange: #c92b45;
-  --bc-gold: #ff8293;
+  --bc-gold: #e56a80;
   --green: #c92b45;
   --green-dark: #9b1d33;
   --green-soft: #2a171d;
@@ -443,7 +443,7 @@ html.theme-dark {
   --red-soft: #2a171d;
   --orange: #c92b45;
   --orange-soft: #2a171d;
-  --blue: #ff8293;
+  --blue: #e56a80;
   --blue-soft: #20242a;
 }
 html.theme-dark .button,
@@ -463,15 +463,15 @@ html.theme-dark .button:hover:not(:disabled) {
   border-color: #9b1d33 !important;
 }
 html.theme-dark .button--outline {
-  color: #ff8293 !important;
-  -webkit-text-fill-color: #ff8293 !important;
+  color: #e56a80 !important;
+  -webkit-text-fill-color: #e56a80 !important;
   background: transparent !important;
   border-color: #c92b45 !important;
   box-shadow: none !important;
 }
 html.theme-dark .button--quiet {
-  color: #ff8293 !important;
-  -webkit-text-fill-color: #ff8293 !important;
+  color: #e56a80 !important;
+  -webkit-text-fill-color: #e56a80 !important;
   background: transparent !important;
   border-color: transparent !important;
   box-shadow: none !important;
