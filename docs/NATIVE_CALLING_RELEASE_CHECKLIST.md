@@ -36,3 +36,15 @@ If the secret is absent, `send-chat-push` keeps Web Push working and reports `na
 - [ ] Verify Web Push still works for browsers.
 
 A successful CI build is not a substitute for the physical-device checks above. Full native WebRTC media routing, network traversal (TURN), and Play Store signing/policy checks must also be verified before public release.
+
+
+## Android release signing
+
+The Android Gradle build now supports a local, untracked `android/keystore.properties` file or protected GitHub Actions secrets:
+
+- `CONNECT_RELEASE_KEYSTORE_BASE64`
+- `CONNECT_RELEASE_STORE_PASSWORD`
+- `CONNECT_RELEASE_KEY_ALIAS`
+- `CONNECT_RELEASE_KEY_PASSWORD`
+
+The CI workflow always compiles a release APK candidate. If no signing secrets are configured, it is explicitly unsigned and cannot be uploaded to Google Play. Keep the original keystore and passwords backed up securely; never commit them. Do not generate a new signing key for an existing Play Store app if an upload key already exists.
