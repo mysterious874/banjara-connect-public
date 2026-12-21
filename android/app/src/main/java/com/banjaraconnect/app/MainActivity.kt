@@ -178,6 +178,10 @@ class MainActivity : Activity() {
         val callId = source?.getStringExtra(EXTRA_INCOMING_CALL_ID)
         val callAction = source?.getStringExtra(EXTRA_INCOMING_CALL_ACTION)
             ?.takeIf { it == "answer" || it == "reject" }
+        if (callAction != null && !callId.isNullOrBlank()) {
+            stopService(Intent(this, CallRingtoneService::class.java))
+            getSystemService(NotificationManager::class.java).cancel(callId.hashCode())
+        }
         val target = if (!callId.isNullOrBlank()) {
             val actionQuery = callAction?.let { "&callAction=$it" }.orEmpty()
             "$CONNECT_URL/calls?incomingCall=${Uri.encode(callId)}$actionQuery"
