@@ -97,3 +97,12 @@ test('light theme uses the Connect maroon palette instead of legacy gold buttons
   assert.match(themeCss, /html\.theme-light \.button--outline[\s\S]*?color:\s*#861027\s*!important/)
   assert.match(themeCss, /html\.theme-light body[\s\S]*?#fff7f8\s*!important/)
 })
+
+
+test('light theme preserves white labels on dark media overlay controls', () => {
+  const themeCss = read('src/styles/theme-accessibility.css')
+  assert.match(themeCss, /\.chat-media-viewer__head button/)
+  assert.match(themeCss, /\.story-fullscreen__view-button/)
+  assert.match(themeCss, /\.chat-forward-modal__footer > button/)
+  assert.match(themeCss, /-webkit-text-fill-color:\s*#ffffff\s*!important/)
+})
