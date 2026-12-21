@@ -78,8 +78,9 @@ export async function sendNativeCallPushes(
   } catch {
     throw new Error("FIREBASE_SERVICE_ACCOUNT_JSON is not valid JSON")
   }
-  if (!serviceAccount.project_id || !serviceAccount.client_email || !serviceAccount.private_key) {
-    throw new Error("FIREBASE_SERVICE_ACCOUNT_JSON is missing required service-account fields")
+  if (serviceAccount.project_id !== "connect-bcb92" ||
+      !serviceAccount.client_email || !serviceAccount.private_key) {
+    throw new Error("FIREBASE_SERVICE_ACCOUNT_JSON must contain a valid service account for connect-bcb92")
   }
 
   const { data, error } = await admin.from("native_push_tokens")
@@ -133,7 +134,7 @@ export async function sendNativeCallPushes(
     } catch {
       // The response body is not needed for retry accounting.
     }
-    if (errorCode === "UNREGISTERED" || errorCode === "INVALID_ARGUMENT") {
+    if (errorCode === "UNREGISTERED") {
       const { error: deleteError } = await admin.from("native_push_tokens").delete().eq("id", row.id)
       if (!deleteError) invalid += 1
       else console.error("Could not remove an invalid native push token.", { code: deleteError.code })
