@@ -1,10 +1,12 @@
+import { supabase } from './supabase'
+
 declare global {
   interface Window {
-    ConnectNative?: { getFcmToken: () => string }
+    ConnectNative?: {
+      getFcmToken?: () => string
+    }
   }
 }
-
-import { supabase } from './supabase'
 
 const VAPID_PUBLIC_KEY = 'BITSr08gNEQ0VOy_wwklF8Z2OBA1v2jNCelJAusx7jmj4Ke1d19uCec5i-FLxrErz2snmyN3zbFKrORtPIGEOfM'
 
@@ -122,10 +124,27 @@ export async function sendActivityPushNotification(body: {
 }
 
 
+export async function registerNativePushToken(userId: string) {
+  if (typeof window === 'undefined' || !userId) return false
+  const token = window.ConnectNative?.getFcmToken?.()?.trim()
+  if (!token) return false
+
+  const { error } = await supabase.from('native_push_tokens').upsert({
+    user_id: userId,
+    token,
+    platform: 'android',
+    updated_at: new Date().toISOString(),
+  }, { onConflict: 'user_id,token' })
+
+  if (error) throw error
+  return true
+}
+
 export async function unregisterNativePushToken(userId: string) {
-  if (!userId || typeof window === 'undefined') return
-  const token = window.ConnectNative?.getFcmToken().trim()
+  if (typeof window === 'undefined' || !userId) return
+  const token = window.ConnectNative?.getFcmToken?.()?.trim()
   if (!token) return
+
   const { error } = await supabase.from('native_push_tokens')
     .delete()
     .eq('user_id', userId)
