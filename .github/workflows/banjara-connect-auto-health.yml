@@ -2,9 +2,9 @@ name: Banjara Connect - Auto Health & Safe Repair
 
 on:
   push:
-    branches: [main, feat/connect-ui-redesign, chore/connect-codebase-cleanup]
+    branches: [main, feat/connect-ui-redesign, feat/native-android-calling, feat/community-platform-suite, chore/connect-codebase-cleanup, release/final-hardening-audit]
   pull_request:
-    branches: [main]
+    branches: [main, feat/connect-ui-redesign, feat/native-android-calling, feat/community-platform-suite]
   workflow_dispatch:
 
 permissions:

@@ -12,13 +12,29 @@
   <body>
     <div id="root"></div>
     <script>
-      // Emergency recovery for stale/broken PWA caches.
-      // If the JavaScript bundle fails before React can render, clear the
-      // service worker cache once and reload so the newest deployment can boot.
+      // Recover only from stale module/chunk loading failures. Ordinary runtime
+      // exceptions and rejected network requests must not erase the user's PWA cache.
       (() => {
+        let recoveryStarted = false
+        const isStaleModuleError = (value) => {
+          const message = typeof value === 'string'
+            ? value
+            : value instanceof Error
+              ? value.message
+              : String(value ?? '')
+          return /failed to fetch dynamically imported module|importing a module script failed|loading chunk(?: [\w-]+)? failed|unable to preload css/i.test(message)
+        }
+
         const recover = async () => {
-          if (sessionStorage.getItem('connect-cache-recovery') === '1') return
-          sessionStorage.setItem('connect-cache-recovery', '1')
+          if (recoveryStarted) return
+          recoveryStarted = true
+          try {
+            if (sessionStorage.getItem('connect-cache-recovery') === '1') return
+            sessionStorage.setItem('connect-cache-recovery', '1')
+          } catch {
+            // Continue with one in-memory guarded recovery if storage is unavailable.
+          }
+
           try {
             const registrations = await navigator.serviceWorker?.getRegistrations?.() || []
             await Promise.all(registrations.map((registration) => registration.unregister()))
@@ -30,10 +46,16 @@
             window.location.reload()
           }
         }
+
         window.addEventListener('error', (event) => {
-          if (event?.filename || event?.message) void recover()
+          const target = event.target
+          const failedModuleScript = target instanceof HTMLScriptElement && target.type === 'module'
+          if (failedModuleScript || isStaleModuleError(event.message)) void recover()
+        }, true)
+
+        window.addEventListener('unhandledrejection', (event) => {
+          if (isStaleModuleError(event.reason)) void recover()
         })
-        window.addEventListener('unhandledrejection', () => void recover())
       })()
     </script>
     <script type="module" src="/src/main.tsx"></script>

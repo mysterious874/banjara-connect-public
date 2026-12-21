@@ -10,12 +10,14 @@ import './styles/chat-fix.css'
 import './styles/glow-polish.css'
 import './styles/connect-structure.css'
 import './styles/light-mode-polish.css'
+import './styles/theme-accessibility.css'
 
 // Apply the selected app theme to the document root. Theme styles are scoped
 // to html.theme-light / html.theme-dark, so persist and synchronize the class
 // whenever the Settings preference changes (including system appearance).
 function applyAppTheme() {
-  const saved = window.localStorage.getItem('banjara-theme') || 'light'
+  const stored = window.localStorage.getItem('banjara-theme')
+  const saved = stored === 'light' || stored === 'dark' || stored === 'system' ? stored : 'light'
   const resolved = saved === 'system'
     ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
     : saved
