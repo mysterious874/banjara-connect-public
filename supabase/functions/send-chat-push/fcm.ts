@@ -1,4 +1,6 @@
-import { createClient } from "jsr:@supabase/supabase-js@2"
+import { type SupabaseClient } from "jsr:@supabase/supabase-js@2"
+
+type AdminClient = SupabaseClient<any, any, any, any, any>
 
 type NativeCall = { id: string; call_type: "voice" | "video" }
 type TokenRow = { id: string; token: string; user_id: string }
@@ -64,7 +66,7 @@ async function getFcmAccessToken(serviceAccount: {
 }
 
 export async function sendNativeCallPushes(
-  admin: ReturnType<typeof createClient>,
+  admin: AdminClient,
   recipientIds: string[],
   call: NativeCall,
   callerName: string,
