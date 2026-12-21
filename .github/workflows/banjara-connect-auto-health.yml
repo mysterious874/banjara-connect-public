@@ -34,6 +34,14 @@ jobs:
         id: locked_install
         run: npm ci
 
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Check Supabase push Edge Function
+        run: deno check --no-lock supabase/functions/send-chat-push/index.ts
+
       - name: Build
         id: build
         run: npm run build
