@@ -90,7 +90,7 @@ class ConnectMessagingService : FirebaseMessagingService() {
                             .setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE)
                             .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                             .build()
-                    ).
+                    )
                     enableVibration(true)
                     vibrationPattern = longArrayOf(0, 700, 350, 700, 350, 1200)
                 }
