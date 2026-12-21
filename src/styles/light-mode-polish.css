@@ -447,3 +447,41 @@ html.theme-light [role="button"][aria-disabled="true"] {
   color: #62545a !important;
   opacity: .82 !important;
 }
+
+
+/* Button label visibility: keep nested text nodes readable even when legacy
+   component rules set their own color or WebKit text fill. */
+html.theme-light button,
+html.theme-light [role="button"],
+html.theme-light button > span,
+html.theme-light button > strong,
+html.theme-light button > small,
+html.theme-light [role="button"] > span,
+html.theme-light [role="button"] > strong,
+html.theme-light [role="button"] > small {
+  -webkit-text-fill-color: currentColor !important;
+  text-shadow: none !important;
+}
+html.theme-light button:not(:disabled),
+html.theme-light [role="button"]:not([aria-disabled="true"]) {
+  opacity: 1;
+}
+html.theme-light button.button:not(.button--outline):not(.button--quiet):not(.button--danger),
+html.theme-light button.button--primary,
+html.theme-light button.button--danger,
+html.theme-light button.bottom-nav__item--create {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+}
+html.theme-light button.button--outline,
+html.theme-light button.button--quiet,
+html.theme-light button.button--outline > *,
+html.theme-light button.button--quiet > * {
+  color: #861027 !important;
+  -webkit-text-fill-color: #861027 !important;
+}
+html.theme-light button:not(.button):not(.call-invite-button):not(.media-preview-close) > *,
+html.theme-light [role="button"]:not(.button) > * {
+  color: inherit !important;
+  -webkit-text-fill-color: currentColor !important;
+}
