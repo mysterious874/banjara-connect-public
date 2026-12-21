@@ -4,9 +4,7 @@ import { supabase } from '../utils/supabase'
 import { userFacingError } from '../utils/userFacingError'
 import type { ProfileRecord, ProfileUpdate } from '../types/app'
 import { getCached, setCached } from '../utils/performanceCache'
-import { unregisterNativePushToken, unregisterPushNotifications } from '../utils/pushNotifications'
-
-declare global { interface Window { ConnectNative?: { getFcmToken: () => string } } }
+import { registerNativePushToken, unregisterNativePushToken, unregisterPushNotifications } from '../utils/pushNotifications'
 
 const profileColumns = 'id,username,display_name,avatar_url,bio,location,is_verified,is_admin'
 
@@ -113,40 +111,41 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const user = session?.user
 
-  // The Android WebView exposes only its FCM token. Supabase associates it with
-  // the currently authenticated user under the table's owner-only RLS policy.
   useEffect(() => {
-    if (!user?.id || !window.ConnectNative) return
-    let cancelled = false
+    if (!user?.id || !window.ConnectNative?.getFcmToken) return
+    let active = true
     let attempts = 0
-    const registerNativeToken = async () => {
-      const token = window.ConnectNative?.getFcmToken().trim()
-      if (!token || cancelled) return
-      const { error } = await supabase.from('native_push_tokens').upsert({
-        user_id: user.id,
-        token,
-        platform: 'android',
-        updated_at: new Date().toISOString(),
-      }, { onConflict: 'user_id,token' })
-      if (error && !cancelled) console.warn('Could not register native push token:', error.message)
-    }
-    void registerNativeToken()
-    const intervalId = window.setInterval(() => {
+    let retryTimer: number | undefined
+
+    const register = async () => {
+      if (!active) return
       attempts += 1
-      if (attempts >= 12) {
-        window.clearInterval(intervalId)
-        return
+      try {
+        const registered = await registerNativePushToken(user.id)
+        if (registered && retryTimer !== undefined) {
+          window.clearInterval(retryTimer)
+          retryTimer = undefined
+        }
+      } catch (error) {
+        console.warn('Could not register native push token:', error)
       }
-      void registerNativeToken()
-    }, 2500)
-    const onVisible = () => {
-      if (document.visibilityState === 'visible') void registerNativeToken()
+      if (attempts >= 6 && retryTimer !== undefined) {
+        window.clearInterval(retryTimer)
+        retryTimer = undefined
+      }
     }
-    document.addEventListener('visibilitychange', onVisible)
+
+    void register()
+    retryTimer = window.setInterval(() => { void register() }, 5_000)
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') void register()
+    }
+    document.addEventListener('visibilitychange', handleVisibility)
+
     return () => {
-      cancelled = true
-      window.clearInterval(intervalId)
-      document.removeEventListener('visibilitychange', onVisible)
+      active = false
+      if (retryTimer !== undefined) window.clearInterval(retryTimer)
+      document.removeEventListener('visibilitychange', handleVisibility)
     }
   }, [user?.id])
 
