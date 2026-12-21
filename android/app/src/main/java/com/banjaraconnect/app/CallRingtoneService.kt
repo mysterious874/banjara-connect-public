@@ -40,24 +40,31 @@ class CallRingtoneService : Service() {
             .setSilent(true)
             .build()
         startForeground(71, notification)
+
         try {
             val uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
-            if (uri != null) {
-                player = MediaPlayer().apply {
-                    setDataSource(this@CallRingtoneService, uri)
-                    setAudioAttributes(
-                        AudioAttributes.Builder()
-                            .setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE)
-                            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                            .build()
-                    )
-                    isLooping = true
-                    prepare()
-                    start()
-                }
-            } else {
+            if (uri == null) {
                 stopSelf()
+                return
             }
+            val mediaPlayer = MediaPlayer()
+            player = mediaPlayer
+            mediaPlayer.setDataSource(this, uri)
+            mediaPlayer.setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build()
+            )
+            mediaPlayer.isLooping = true
+            mediaPlayer.setOnPreparedListener { readyPlayer ->
+                if (player === readyPlayer) readyPlayer.start() else readyPlayer.release()
+            }
+            mediaPlayer.setOnErrorListener { _, _, _ ->
+                stopSelf()
+                true
+            }
+            mediaPlayer.prepareAsync()
         } catch (_: Exception) {
             stopSelf()
         }
