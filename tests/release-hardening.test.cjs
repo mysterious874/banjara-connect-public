@@ -77,6 +77,8 @@ function contrastRatio(foreground, background) {
 test('Connect light and dark theme text pairs meet WCAG AA contrast', () => {
   const pairs = [
     ['#ffffff', '#b5122b'],
+    ['#ffffff', '#c92b45'],
+    ['#ffffff', '#9b1d33'],
     ['#ffffff', '#870d22'],
     ['#861027', '#ffffff'],
     ['#492630', '#ffffff'],
@@ -117,4 +119,14 @@ test('native FCM token is registered for the signed-in user and removed on sign-
   assert.match(push, /unregisterNativePushToken/)
   assert.match(auth, /registerNativePushToken\(user\.id\)/)
   assert.match(auth, /unregisterNativePushToken\(user\?\.id/)
+})
+
+
+test('dark theme uses accessible maroon buttons instead of legacy bright gold', () => {
+  const themeCss = read('src/styles/theme-accessibility.css')
+  const finalDarkLayer = themeCss.slice(themeCss.lastIndexOf('/* Final dark palette:'))
+  assert.match(finalDarkLayer, /html\.theme-dark \.button[\s\S]*?background:\s*#c92b45\s*!important/)
+  assert.match(finalDarkLayer, /html\.theme-dark \.button:hover[\s\S]*?background:\s*#9b1d33\s*!important/)
+  assert.match(finalDarkLayer, /color:\s*#ffffff\s*!important/)
+  assert.doesNotMatch(finalDarkLayer, /#fbbf24|#f59e0b|#e8ad42/)
 })
