@@ -146,3 +146,11 @@ test('native call action query is handled by the global incoming-call component'
   assert.match(incoming, /searchParams\.get\('callAction'\)/)
   assert.match(incoming, /respond\(action === 'answer'\)/)
 })
+
+
+test('native incoming call actions bypass the startup intro so the action is not lost', () => {
+  const app = read('src/App.tsx')
+  assert.match(app, /location\.pathname === '\/calls'/)
+  assert.match(app, /get\('callAction'\)/)
+  assert.match(app, /!nativeCallAction/)
+})
