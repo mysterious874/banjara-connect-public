@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts"
 import webpush from "npm:web-push@3.6.7"
+import { sendNativeCallPushes } from "./fcm.ts"
 import { createClient } from "jsr:@supabase/supabase-js@2"
 import {
   claimPushDelivery,
@@ -384,7 +385,8 @@ Deno.serve(async (request) => {
           sent += 1
         }
       }))
-      return jsonResponse({ sent, failed, duplicates })
+      const native = await sendNativeCallPushes(admin, recipientIds, call, senderName)
+      return jsonResponse({ sent, failed, duplicates, native })
     }
 
     if (requestBody && typeof requestBody === "object" && !Array.isArray(requestBody) &&
