@@ -1,0 +1,22 @@
+project_id = "wcviqgxrpsgywpxrymxi"
+
+[functions.username-auth]
+verify_jwt = false
+
+[functions.send-chat-push]
+verify_jwt = true
+
+[functions.livekit-token]
+verify_jwt = true
+
+[functions.delete-account]
+verify_jwt = true
+
+[functions.banjara-ai]
+verify_jwt = true
+
+[functions.ai-moderator]
+verify_jwt = true
+
+[functions.team7-guest-api]
+verify_jwt = true

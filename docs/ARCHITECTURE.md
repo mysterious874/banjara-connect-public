@@ -37,15 +37,22 @@ The Connect Supabase project contains the app's public-schema tables, RLS polici
 - `delete-account` — account deletion workflow.
 - `banjara-ai` — assistant backend.
 - `ai-moderator` — moderation backend.
-- `team7-guest-api` — isolated Team7 guest API.
+- `team7-guest-api` — retired compatibility endpoint returning HTTP 410; retained for legacy callers, not used by the current app.
 
 ### Database safety
 
 - Migrations are the schema history. Do not delete or rewrite applied migration files as routine cleanup.
 - Keep RLS enabled and preserve ownership/role checks. Do not drop tables, policies, functions, or indexes just because a linter reports low usage.
 - Internal event tables may intentionally have RLS enabled without client policies because they are accessed through trusted server-side code.
-- The native Android token table is `native_push_tokens`. Token registration exists, but server-side Firebase Cloud Messaging delivery and end-to-end native call acceptance still require separate implementation and testing.
+- The native Android token table is `native_push_tokens`. It currently has zero rows. Android exposes `getFcmToken()` through its bridge, but the web frontend does not register it and `send-chat-push` does not dispatch Firebase Cloud Messaging. Native Answer/Reject actions also remain incomplete.
 - The Supabase project also contains `kshanchitra_enquiries` and the `kshanchitra-admin` Edge Function. These belong to the separate photo-studio workflow and are out of scope for Connect cleanup. Do not modify or delete them.
+
+### Source-of-truth notes
+
+- The active Supabase project has 60 applied migration versions, while the current production branch contains 29 migration files. Thirty-eight remote version prefixes do not have an exact matching filename in the current branch. Some may be timestamp/name mismatches rather than missing schema logic. This is migration-source drift, not a runtime failure. Do not reset the database or add schema migrations until the history is reconciled.
+- The deployed source for all seven Connect Edge Functions is tracked under `supabase/functions/`; gateway JWT settings are recorded in `supabase/config.toml`. `username-auth` intentionally has `verify_jwt = false`; all other Connect functions require JWT verification.
+- The project has 33 public tables with RLS enabled. The security advisor reports 29 SECURITY DEFINER functions with explicit search paths and none executable by the `anon` role; 20 are executable by `authenticated`. Three internal event tables intentionally have no client-facing policies.
+- Storage has five Connect buckets. Profile avatars are public-read; stories, chat media, group media and community media are private and have owner/member access policies.
 
 ## 3. Android
 
@@ -57,7 +64,7 @@ The Android project lives under `android/` on `feat/native-android-calling`, not
 - `vite.config.ts` configures Vite and the PWA service worker/manifest.
 - `src/sw.ts` is the custom service worker.
 - `vercel.json` provides SPA route rewrites for Vercel.
-- The repository health workflow runs `npm ci` and `npm run build` on the main, production, and cleanup branches.
+- The repository health workflow runs `npm ci` and `npm run build` on the main, production, native, and community branches, and on pull requests to supported release branches.
 - The legacy AI auto-fix workflow that could push generated patches directly to `main` has been removed; code changes should go through reviewed commits and the health workflow.
 
 ## 5. Cleanup decisions
