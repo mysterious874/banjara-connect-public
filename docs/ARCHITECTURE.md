@@ -11,6 +11,8 @@
 | `src/components/` | Reusable UI, navigation, feed, stories, PWA install/update, and calling components. |
 | `src/pages/Pages.tsx` | Current legacy page collection. It is large; split it by feature in a separately tested refactor rather than moving code blindly. |
 | `src/pages/AuthPages.tsx` | Splash, login, and signup screens. |
+| `src/pages/CommunityHubPage.tsx` | Moderated community resources: events, jobs, education, businesses, and help requests. |
+| `src/pages/CommunityGuidelinesPage.tsx` | Community conduct, privacy, safety, and moderation guidance. |
 | `src/pages/CreatePostDestinationPage.tsx` | Create-post destination and composer flow. |
 | `src/utils/` | Supabase data access, media, push, realtime, caching, and validation helpers. |
 | `src/types/app.ts` | Shared TypeScript data types. |
