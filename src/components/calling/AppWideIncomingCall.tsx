@@ -132,12 +132,14 @@ export function AppWideIncomingCall() {
     try {
       // A live community call is a join invitation, not a new answer to the call.
       if (!(accept && call.group_id && call.status === 'active')) {
-        const { error } = await supabase.from('call_sessions')
+        const { data: updatedCall, error } = await supabase.from('call_sessions')
           .update({
             status: accept ? 'active' : 'rejected',
             ...(accept ? { answered_at: new Date().toISOString() } : { ended_at: new Date().toISOString() }),
           }).eq('id', call.id).eq('status', 'ringing')
+          .select('id').maybeSingle()
         if (error) throw error
+        if (!updatedCall) throw new Error('This call is no longer ringing.')
       }
       setCall(null)
       if (accept) {
