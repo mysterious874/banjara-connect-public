@@ -55,11 +55,15 @@ test('native call push uses Firebase HTTP v1 with high-priority data-only call p
 
 test('native incoming call actions are carried from Android to the authenticated web call flow', () => {
   const activity = read('android/app/src/main/java/com/banjaraconnect/app/IncomingCallActivity.kt')
+  const service = read('android/app/src/main/java/com/banjaraconnect/app/ConnectMessagingService.kt')
   const main = read('android/app/src/main/java/com/banjaraconnect/app/MainActivity.kt')
   const incoming = read('src/components/calling/AppWideIncomingCall.tsx')
   assert.match(activity, /text = "Answer"/)
   assert.match(activity, /text = "Reject"/)
   assert.match(activity, /EXTRA_INCOMING_CALL_ACTION, action/)
+  assert.match(service, /\.addAction\([\s\S]*"Answer"/)
+  assert.match(service, /\.addAction\([\s\S]*"Reject"/)
+  assert.match(service, /RingtoneManager\.getDefaultUri/)
   assert.match(main, /callAction=\$it/)
   assert.match(incoming, /searchParams\.get\('callAction'\)/)
   assert.match(incoming, /respond\(action === 'answer'\)/)
