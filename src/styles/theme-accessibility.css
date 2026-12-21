@@ -86,7 +86,7 @@ html.theme-light :is(
   -webkit-text-fill-color: #ffffff !important;
 }
 
-html.theme-light :is(.button--outline, .button--quiet) {
+html.theme-light :is(button.button--outline, a.button--outline, [role="button"].button--outline, button.button--quiet, a.button--quiet, [role="button"].button--quiet) {
   color: #861027 !important;
   -webkit-text-fill-color: #861027 !important;
 }
@@ -140,7 +140,7 @@ html.theme-dark :is(
   -webkit-text-fill-color: #ffffff !important;
 }
 
-html.theme-dark :is(.button--outline, .button--quiet) {
+html.theme-dark :is(button.button--outline, a.button--outline, [role="button"].button--outline, button.button--quiet, a.button--quiet, [role="button"].button--quiet) {
   color: #ff8293 !important;
   -webkit-text-fill-color: #ff8293 !important;
 }
