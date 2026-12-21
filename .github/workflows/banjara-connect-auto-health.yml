@@ -41,9 +41,9 @@ jobs:
       - name: Safe dependency recovery
         if: failure() && steps.locked_install.outcome == 'failure'
         run: |
-          echo "npm ci failed; retrying with a clean dependency resolution."
+          echo "npm ci failed; retrying the exact committed lockfile from a clean install."
           rm -rf node_modules
-          npm install
+          npm ci
           npm run build
 
       - name: Report
