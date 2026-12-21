@@ -155,3 +155,14 @@ test('native incoming call actions bypass the startup intro so the action is not
   assert.match(app, /get\('callAction'\)/)
   assert.match(app, /!nativeCallAction/)
 })
+
+
+test('production Edge Function includes authenticated native Firebase call delivery', () => {
+  const fcm = read('supabase/functions/send-chat-push/fcm.ts')
+  const handler = read('supabase/functions/send-chat-push/index.ts')
+  assert.match(fcm, /FIREBASE_SERVICE_ACCOUNT_JSON/)
+  assert.match(fcm, /connect-bcb92/)
+  assert.match(fcm, /messages:send/)
+  assert.match(fcm, /priority:\s*"high"/)
+  assert.match(handler, /sendNativeCallPushes\(admin, recipientIds, call, senderName\)/)
+})
