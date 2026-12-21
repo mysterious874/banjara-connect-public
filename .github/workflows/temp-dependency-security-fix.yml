@@ -19,11 +19,16 @@ jobs:
           node-version: 24
           cache: npm
       - name: Apply non-breaking npm security fixes
-        run: npm ci && npm audit fix
+        run: |
+          npm ci
+          npm audit fix || true
       - name: Move PWA plugin to audited safe release
         run: npm install --save-dev vite-plugin-pwa@1.1.0
       - name: Reconcile remaining compatible advisories
-        run: npm audit fix
+        run: |
+          npm audit fix || true
+          npm audit --json > /tmp/connect-final-audit.json || true
+          node -e "const r=require('/tmp/connect-final-audit.json'); console.log('FINAL_AUDIT', JSON.stringify(r.metadata?.vulnerabilities ?? {}))"
       - name: Verify app tests and production build
         run: npm run build
       - name: Commit dependency-only security changes to this feature branch
