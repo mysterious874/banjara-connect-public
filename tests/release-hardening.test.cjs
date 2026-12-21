@@ -145,6 +145,7 @@ test('native call action query is handled by the global incoming-call component'
   assert.match(incoming, /searchParams\.get\('incomingCall'\)/)
   assert.match(incoming, /searchParams\.get\('callAction'\)/)
   assert.match(incoming, /respond\(action === 'answer'\)/)
+  assert.match(incoming, /select\('id'\)\.maybeSingle\(\)/)
 })
 
 
