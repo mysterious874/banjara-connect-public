@@ -45,19 +45,27 @@ export function AppWideIncomingCall() {
       oscillator.connect(gain)
       gain.connect(context.destination)
       oscillator.start()
+      // A repeating multi-note ring pattern (not a single flat 440 Hz beep).
+      const ringNotes = [440, 554.37, 659.25, 554.37, 493.88, 587.33]
       const pulse = () => {
-        if (!context || !gain) return
+        if (!context || !gain || !oscillator) return
         const now = context.currentTime
         gain.gain.cancelScheduledValues(now)
+        oscillator.frequency.cancelScheduledValues(now)
         gain.gain.setValueAtTime(0.0001, now)
-        gain.gain.linearRampToValueAtTime(0.055, now + 0.04)
-        gain.gain.setValueAtTime(0.055, now + 0.42)
-        gain.gain.linearRampToValueAtTime(0.0001, now + 0.5)
-        navigator.vibrate?.([250, 120, 250])
+        ringNotes.forEach((frequency, index) => {
+          const start = now + index * 0.19
+          oscillator.frequency.setValueAtTime(frequency, start)
+          gain.gain.setValueAtTime(0.0001, start)
+          gain.gain.linearRampToValueAtTime(0.055, start + 0.025)
+          gain.gain.setValueAtTime(0.055, start + 0.12)
+          gain.gain.linearRampToValueAtTime(0.0001, start + 0.16)
+        })
+        navigator.vibrate?.([250, 120, 250, 120, 250])
       }
       void context.resume().catch(() => undefined)
       pulse()
-      ringTimer = window.setInterval(pulse, 1250)
+      ringTimer = window.setInterval(pulse, 1700)
     } catch {
       // Browser audio can be blocked until the user interacts with the page.
     }
