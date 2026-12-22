@@ -653,3 +653,38 @@ html.theme-light :is(.button--outline, .button--quiet):disabled,
 html.theme-dark :is(.button--outline, .button--quiet):disabled {
   opacity: .82 !important;
 }
+
+
+/* High-specificity outline button correction.
+   The general .button rule must never repaint outline controls as solid red. */
+html.theme-light .button.button--outline,
+html.theme-light button.button.button--outline,
+html.theme-light a.button.button--outline {
+  color: #861027 !important;
+  -webkit-text-fill-color: #861027 !important;
+  background: #fff7f8 !important;
+  background-color: #fff7f8 !important;
+  border: 1.5px solid #b5122b !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
+}
+html.theme-dark .button.button--outline,
+html.theme-dark button.button.button--outline,
+html.theme-dark a.button.button--outline {
+  color: #ffd3da !important;
+  -webkit-text-fill-color: #ffd3da !important;
+  background: #191d23 !important;
+  background-color: #191d23 !important;
+  border: 1.5px solid #ef536b !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
+}
+html.theme-light .button.button--outline:disabled,
+html.theme-dark .button.button--outline:disabled {
+  opacity: .82 !important;
+}
+html.theme-light .button.button--outline *,
+html.theme-dark .button.button--outline * {
+  color: inherit !important;
+  -webkit-text-fill-color: currentColor !important;
+}
