@@ -482,3 +482,131 @@ html.theme-dark .bottom-nav__item--create .bottom-nav__icon {
   background: #9b1d33 !important;
   border-color: #15181d !important;
 }
+
+
+/* Dark-theme readability hardening: final override for legacy page-level
+   colours that previously stayed dark on dark surfaces. Keep semantic states
+   and intentionally coloured controls distinct. */
+html.theme-dark {
+  --bc-text: #f4f1f2;
+  --bc-muted: #c1b9bd;
+  --bc-line: #353a42;
+  --bc-paper: #191d23;
+  --bc-white: #222831;
+  --bc-cream: #101318;
+  --ink: #f4f1f2;
+  --muted: #c1b9bd;
+  --line: #353a42;
+  --paper: #101318;
+  --white: #191d23;
+  color: #f4f1f2;
+  background-color: #101318;
+}
+html.theme-dark body,
+html.theme-dark #root,
+html.theme-dark .app-shell,
+html.theme-dark .app-shell__body,
+html.theme-dark .route-content {
+  color: #f4f1f2;
+  background-color: transparent;
+}
+
+/* Catch legacy hard-coded dark typography across feeds, settings, profiles,
+   dialogs, lists and secondary pages without overriding status indicators. */
+html.theme-dark :is(
+  h1,h2,h3,h4,h5,h6,p,li,dt,dd,summary,label,legend,
+  .page-heading,.section-heading,.feed-heading,.aside-section__heading,
+  .settings-group,.settings-card,.page-card,.auth-card,.modal,.bottom-sheet,
+  .post-card,.user-card,.composer,.stories-rail,.chat-panel,.chat-list,
+  .chat-message,.call-card,.profile-summary,.community-note,
+  .field__label,.micro-note,.local-label,.preview-notice,
+  .post-card__text,.post-card__meta,.post-card__author,
+  .user-card__copy,.composer__prompt,.connect-search-status
+) {
+  color: #f4f1f2;
+}
+html.theme-dark :is(
+  p,li,dt,dd,small,.micro-note,.local-label,.post-card__meta,
+  .post-card__author > span > span,.user-card__copy > span,
+  .composer__prompt,.connect-search-status,.field__hint,
+  .helper-text,.empty-state__description,.settings-description
+) {
+  color: #c1b9bd;
+}
+
+/* Restore readable surfaces and borders on components that used light-mode
+   literals in older stylesheets. */
+html.theme-dark :is(
+  .stories-rail,.composer,.post-card,.user-card:not(.user-card--compact),
+  .connect-search,.search-bar,.page-card,.settings-card,.auth-card,
+  .modal,.bottom-sheet,.pwa-status,.chat-panel,.chat-list,
+  .call-card,.profile-card,.community-card
+) {
+  color: #f4f1f2;
+  background-color: #191d23;
+  border-color: #353a42;
+}
+html.theme-dark :is(.tabs,.composer__prompt,.community-note,.empty-state) {
+  color: #e7e1e4;
+  background-color: #222831;
+  border-color: #353a42;
+}
+html.theme-dark :is(.topbar,.bottom-nav) {
+  color: #f4f1f2;
+  background: rgb(16 19 24 / 97%);
+  border-color: #353a42;
+}
+html.theme-dark :is(.post-card__actions,.section-divider,hr) {
+  border-color: #353a42;
+}
+
+/* Links, tabs and secondary actions need a visible foreground in dark mode. */
+html.theme-dark a:not(.button):not(.bottom-nav__item):not(.tabs__item),
+html.theme-dark .text-link,
+html.theme-dark .eyebrow {
+  color: #ff9aaa;
+}
+html.theme-dark :is(.tabs__item,.bottom-nav__item,.post-action,.icon-button) {
+  color: #d7cfd3;
+}
+html.theme-dark :is(.tabs__item.is-active,.bottom-nav__item.is-active,
+  .post-action.is-liked,.post-action.is-saved) {
+  color: #ff9aaa;
+}
+
+/* Inputs and native select menus: readable text, placeholder and option
+   surfaces on Android browsers as well as desktop. */
+html.theme-dark :is(input,textarea,select,option,[contenteditable="true"],.field__control) {
+  color: #f4f1f2;
+  -webkit-text-fill-color: #f4f1f2;
+  background-color: #20252d;
+  border-color: #454c57;
+}
+html.theme-dark :is(input,textarea,.field__control)::placeholder {
+  color: #b8afb4;
+  -webkit-text-fill-color: #b8afb4;
+  opacity: 1;
+}
+html.theme-dark :is(input,textarea,select,.field__control):disabled {
+  color: #aaa2a7;
+  -webkit-text-fill-color: #aaa2a7;
+  opacity: 1;
+}
+
+/* Preserve clear semantic colours for errors, success, warnings and badges. */
+html.theme-dark :is(.field__error,.error,.text-danger,[data-tone="danger"]) {
+  color: #ff929c;
+}
+html.theme-dark :is(.success,.text-success,[data-tone="success"]) {
+  color: #8ee0b0;
+}
+html.theme-dark :is(.warning,.text-warning,[data-tone="warning"]) {
+  color: #ffd18a;
+}
+html.theme-dark :is(.notification-badge,.badge--danger) {
+  color: #ffffff;
+  -webkit-text-fill-color: #ffffff;
+}
+html.theme-dark :is(button,a,[role="button"],input,textarea,select):focus-visible {
+  outline-color: #ff9aaa;
+}
