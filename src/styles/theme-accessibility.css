@@ -688,3 +688,52 @@ html.theme-dark .button.button--outline * {
   color: inherit !important;
   -webkit-text-fill-color: currentColor !important;
 }
+
+
+/* Final rule: every solid-red action control keeps bright white lettering
+   and white icons in both themes. Outlined/quiet controls are intentionally excluded. */
+html.theme-light :is(
+  .button:not(.button--outline):not(.button--quiet),
+  .button--primary,
+  .button--danger,
+  .bottom-nav__item--create,
+  .call-invite-button--decline,
+  .notification-selection-bar__delete,
+  .theme-control__choices button.is-active
+),
+html.theme-dark :is(
+  .button:not(.button--outline):not(.button--quiet),
+  .button--primary,
+  .button--danger,
+  .bottom-nav__item--create,
+  .call-invite-button--decline,
+  .notification-selection-bar__delete,
+  .theme-control__choices button.is-active
+) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  text-shadow: none !important;
+  opacity: 1 !important;
+}
+html.theme-light :is(
+  .button:not(.button--outline):not(.button--quiet),
+  .button--primary,
+  .button--danger,
+  .bottom-nav__item--create,
+  .call-invite-button--decline,
+  .notification-selection-bar__delete,
+  .theme-control__choices button.is-active
+) :is(svg, span, strong, small, i),
+html.theme-dark :is(
+  .button:not(.button--outline):not(.button--quiet),
+  .button--primary,
+  .button--danger,
+  .bottom-nav__item--create,
+  .call-invite-button--decline,
+  .notification-selection-bar__delete,
+  .theme-control__choices button.is-active
+) :is(svg, span, strong, small, i) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  stroke: currentColor;
+}
