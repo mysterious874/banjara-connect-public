@@ -610,3 +610,46 @@ html.theme-dark :is(.notification-badge,.badge--danger) {
 html.theme-dark :is(button,a,[role="button"],input,textarea,select):focus-visible {
   outline-color: #ff9aaa;
 }
+
+
+/* Consistent high-contrast action treatment.
+   Secondary/quiet actions use the same outlined treatment as the Settings
+   "Sign out" control, so labels never disappear against bright surfaces. */
+html.theme-light :is(
+  .button--quiet,
+  button.button--quiet,
+  a.button--quiet,
+  [role="button"].button--quiet
+) {
+  color: #861027 !important;
+  -webkit-text-fill-color: #861027 !important;
+  background: #fff7f8 !important;
+  border: 1.5px solid #b5122b !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
+}
+html.theme-dark :is(
+  .button--quiet,
+  button.button--quiet,
+  a.button--quiet,
+  [role="button"].button--quiet
+) {
+  color: #ffd3da !important;
+  -webkit-text-fill-color: #ffd3da !important;
+  background: #191d23 !important;
+  border: 1.5px solid #ef536b !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
+}
+html.theme-light :is(.button--outline, button.button--outline, a.button--outline) *,
+html.theme-dark :is(.button--outline, button.button--outline, a.button--outline) *,
+html.theme-light :is(.button--quiet, button.button--quiet, a.button--quiet) *,
+html.theme-dark :is(.button--quiet, button.button--quiet, a.button--quiet) * {
+  color: inherit !important;
+  -webkit-text-fill-color: currentColor !important;
+  opacity: 1 !important;
+}
+html.theme-light :is(.button--outline, .button--quiet):disabled,
+html.theme-dark :is(.button--outline, .button--quiet):disabled {
+  opacity: .82 !important;
+}
