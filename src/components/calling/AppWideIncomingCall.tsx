@@ -33,37 +33,38 @@ export function AppWideIncomingCall() {
     if (!call || document.visibilityState !== 'visible') return
     let context: AudioContext | null = null
     let oscillator: OscillatorNode | null = null
-    let gain: GainNode | null = null
     let ringTimer: number | undefined
     try {
-      context = new AudioContext()
-      oscillator = context.createOscillator()
-      gain = context.createGain()
-      oscillator.type = 'sine'
-      oscillator.frequency.value = 440
-      gain.gain.value = 0.0001
-      oscillator.connect(gain)
-      gain.connect(context.destination)
-      oscillator.start()
-      // A repeating multi-note ring pattern (not a single flat 440 Hz beep).
+      const audioContext = new AudioContext()
+      const audioOscillator = audioContext.createOscillator()
+      const audioGain = audioContext.createGain()
+      context = audioContext
+      oscillator = audioOscillator
+      audioOscillator.type = 'sine'
+      audioOscillator.frequency.value = 440
+      audioGain.gain.value = 0.0001
+      audioOscillator.connect(audioGain)
+      audioGain.connect(audioContext.destination)
+      audioOscillator.start()
+      // Keep non-null local audio nodes for the interval callback; outer refs
+      // remain nullable so the effect cleanup can safely stop/close them.
       const ringNotes = [440, 554.37, 659.25, 554.37, 493.88, 587.33]
       const pulse = () => {
-        if (!context || !gain || !oscillator) return
-        const now = context.currentTime
-        gain.gain.cancelScheduledValues(now)
-        oscillator.frequency.cancelScheduledValues(now)
-        gain.gain.setValueAtTime(0.0001, now)
+        const now = audioContext.currentTime
+        audioGain.gain.cancelScheduledValues(now)
+        audioOscillator.frequency.cancelScheduledValues(now)
+        audioGain.gain.setValueAtTime(0.0001, now)
         ringNotes.forEach((frequency, index) => {
           const start = now + index * 0.19
-          oscillator.frequency.setValueAtTime(frequency, start)
-          gain.gain.setValueAtTime(0.0001, start)
-          gain.gain.linearRampToValueAtTime(0.055, start + 0.025)
-          gain.gain.setValueAtTime(0.055, start + 0.12)
-          gain.gain.linearRampToValueAtTime(0.0001, start + 0.16)
+          audioOscillator.frequency.setValueAtTime(frequency, start)
+          audioGain.gain.setValueAtTime(0.0001, start)
+          audioGain.gain.linearRampToValueAtTime(0.055, start + 0.025)
+          audioGain.gain.setValueAtTime(0.055, start + 0.12)
+          audioGain.gain.linearRampToValueAtTime(0.0001, start + 0.16)
         })
         navigator.vibrate?.([250, 120, 250, 120, 250])
       }
-      void context.resume().catch(() => undefined)
+      void audioContext.resume().catch(() => undefined)
       pulse()
       ringTimer = window.setInterval(pulse, 1700)
     } catch {
