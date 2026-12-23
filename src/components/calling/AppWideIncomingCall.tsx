@@ -33,7 +33,6 @@ export function AppWideIncomingCall() {
     if (!call || document.visibilityState !== 'visible') return
     let context: AudioContext | null = null
     let oscillator: OscillatorNode | null = null
-    let gain: GainNode | null = null
     let ringTimer: number | undefined
     try {
       const audioContext = new AudioContext()
@@ -41,7 +40,6 @@ export function AppWideIncomingCall() {
       const audioGain = audioContext.createGain()
       context = audioContext
       oscillator = audioOscillator
-      gain = audioGain
       audioOscillator.type = 'sine'
       audioOscillator.frequency.value = 440
       audioGain.gain.value = 0.0001
