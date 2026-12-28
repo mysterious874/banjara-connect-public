@@ -1,5 +1,6 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
+import '../styles/create-hub.css'
 import { Check, Globe, Users, Send, X, ImagePlus, Sparkles } from 'lucide-react'
 import { Avatar, Button, Loading } from '../components/ui'
 import { useAuth } from '../hooks/AuthProvider'
