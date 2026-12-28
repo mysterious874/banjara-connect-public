@@ -1,6 +1,6 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Check, Globe, Users, Send, X, ImagePlus, FileText } from 'lucide-react'
+import { Check, Globe, Users, Send, X, ImagePlus, Sparkles } from 'lucide-react'
 import { Avatar, Button, Loading } from '../components/ui'
 import { useAuth } from '../hooks/AuthProvider'
 import { supabase } from '../utils/supabase'
@@ -139,59 +139,95 @@ export default function CreatePostPage() {
     }
   }
 
-  return <section className="page-stack page-stack--narrow">
-    <header className="page-heading">
-      <span className="eyebrow">MAKE SOMETHING TOGETHER</span>
-      <h1>Create a post</h1>
-      <p>Choose one or more places to share your post.</p>
+  return <section className="page-stack page-stack--narrow create-hub">
+    <header className="create-hub__top">
+      <div className="create-hub__heading">
+        <span className="eyebrow">YOUR SPACE TO EXPRESS</span>
+        <h1>Let’s create<br /><em>something meaningful.</em></h1>
+        <p>Share a thought, a moment or a memory with your people.</p>
+      </div>
+      <div className="create-hub__art" aria-hidden="true">
+        <span className="create-hub__art-orbit create-hub__art-orbit--one" />
+        <span className="create-hub__art-orbit create-hub__art-orbit--two" />
+        <span className="create-hub__art-sun" />
+        <span className="create-hub__art-spark">✦</span>
+        <ImagePlus size={39} strokeWidth={1.5} />
+      </div>
     </header>
-    <form className="create-post-box create-post-box--modern" onSubmit={submit}>
-      <div className="create-post-author post-card__author">
-        <Avatar name={profile?.display_name || profile?.username || 'Your profile'} image={profile?.avatar_url ?? undefined} />
-        <span className="create-post-author__copy"><strong>{profile?.display_name || profile?.username || 'Your profile'}</strong><span>{sharePublic && shareCommunity ? 'Public + selected communities' : sharePublic ? 'Sharing publicly' : shareCommunity ? 'Sharing to selected communities' : 'Choose a destination below'}</span></span>
-      </div>
 
-      <div className="destination-options" style={{ display: 'grid', gap: 10, margin: '16px 0' }}>
-        <label className="destination-option" style={{ display: 'flex', alignItems: 'center', gap: 12, border: '1px solid var(--border, #ddd)', borderRadius: 14, padding: 14, cursor: 'pointer' }}>
-          <input type="checkbox" checked={sharePublic} onChange={(event) => setSharePublic(event.target.checked)} />
-          <Globe size={20} />
-          <span style={{ flex: 1 }}><strong>Share to Public</strong><span style={{ display: 'block', opacity: .72, fontSize: 13 }}>Make this post available in the public feed.</span></span>
-          {sharePublic && <Check size={18} />}
+    <form className="create-hub__form" onSubmit={submit}>
+      <section className="create-hub__upload">
+        <div className="create-hub__section-title">
+          <span className="create-hub__step">01</span>
+          <div><h2>Add your moment</h2><p>Photos and videos bring your story to life.</p></div>
+        </div>
+        <label className="create-hub__dropzone" htmlFor="post-media">
+          {mediaPreviewUrl && mediaFile?.type.startsWith('image/') ? <img className="create-hub__media-preview" src={mediaPreviewUrl} alt="Selected post preview" /> : mediaPreviewUrl && mediaFile?.type.startsWith('video/') ? <video className="create-hub__media-preview" src={mediaPreviewUrl} controls playsInline /> : <span className="create-hub__upload-icon"><ImagePlus size={30} /></span>}
+          <strong>{mediaFile ? 'Change your photo or video' : 'Choose a photo or video'}</strong>
+          <span>{mediaFile ? mediaFile.name : 'Tap here to browse your gallery'}</span>
+          <small>JPG, PNG, WEBP, GIF, MP4, WebM or MOV · max 50 MB</small>
         </label>
-        <label className="destination-option" style={{ display: 'flex', alignItems: 'center', gap: 12, border: '1px solid var(--border, #ddd)', borderRadius: 14, padding: 14, cursor: 'pointer' }}>
-          <input type="checkbox" checked={shareCommunity} onChange={(event) => toggleCommunityDestination(event.target.checked)} />
-          <Users size={20} />
-          <span style={{ flex: 1 }}><strong>Share to Community</strong><span style={{ display: 'block', opacity: .72, fontSize: 13 }}>{selectedGroupIds.length ? `${selectedGroupIds.length} group(s) selected` : 'Choose one or more of your groups.'}</span></span>
-          {shareCommunity && <Check size={18} />}
-        </label>
-        {shareCommunity && <button type="button" className="button button--outline" onClick={() => setCommunityPickerOpen(true)}>Select community groups ({selectedGroupIds.length})</button>}
-      </div>
-
-      <label className="visually-hidden" htmlFor="post-text">Write your post</label>
-      <div className="create-post-writing"><textarea id="post-text" value={text} onChange={(event) => setText(event.target.value)} placeholder="What’s on your mind?" maxLength={500} /><span className="create-post-writing__hint">Share a moment, thought or update with your community.</span></div>
-      <div className="create-post-media-picker">
-        <label className="create-post-media-picker__trigger" htmlFor="post-media"><ImagePlus size={19} /><span>Add photos or videos</span><small>Choose from your device</small></label>
         <input id="post-media" className="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" onChange={handleMediaChange} />
-        {mediaFile && <div className="create-post-media-preview">{mediaPreviewUrl && mediaFile.type.startsWith("image/") ? <img src={mediaPreviewUrl} alt="Selected post preview" /> : mediaPreviewUrl && mediaFile.type.startsWith("video/") ? <video src={mediaPreviewUrl} controls playsInline /> : <div className="create-post-media-preview__file"><FileText size={25} /><span>{mediaFile.name}</span></div>}<button type="button" className="create-post-media-preview__remove" aria-label="Remove selected media" onClick={() => setMediaFile(null)}><X size={17} /></button><span className="create-post-media-preview__name">{mediaFile.name} · {(mediaFile.size / (1024 * 1024)).toFixed(1)} MB</span></div>}
-        <span className="micro-note">JPG, PNG, WEBP, GIF, MP4, WebM or MOV · max 50 MB</span>
-      </div>
-      <div className="create-post-box__footer"><span>{text.length}/500</span><Button type="submit" disabled={(!text.trim() && !mediaFile) || isSaving || groupsLoading}>{isSaving ? 'Publishing…' : 'Share post'} {!isSaving && <Send size={16} />}</Button></div>
+        {mediaFile && <button type="button" className="create-hub__remove-media" onClick={() => setMediaFile(null)}><X size={15} /> Remove media</button>}
+      </section>
+
+      <section className="create-hub__write">
+        <div className="create-hub__section-title">
+          <span className="create-hub__step">02</span>
+          <div><h2>Tell your story</h2><p>What would you like everyone to know?</p></div>
+        </div>
+        <div className="create-hub__author">
+          <Avatar name={profile?.display_name || profile?.username || 'Your profile'} image={profile?.avatar_url ?? undefined} />
+          <div><strong>{profile?.display_name || profile?.username || 'Your profile'}</strong><span>Creating a new post</span></div>
+        </div>
+        <label className="visually-hidden" htmlFor="post-text">Write your post</label>
+        <textarea id="post-text" value={text} onChange={(event) => setText(event.target.value)} placeholder="Start with a thought, a feeling, or a little story…" maxLength={500} />
+        <div className="create-hub__write-footer"><span>Keep it real. Keep it you.</span><span>{text.length}/500</span></div>
+      </section>
+
+      <section className="create-hub__destinations">
+        <div className="create-hub__section-title">
+          <span className="create-hub__step">03</span>
+          <div><h2>Where should it go?</h2><p>Choose who gets to see your post.</p></div>
+        </div>
+        <div className="create-hub__destination-grid">
+          <label className={`create-hub__destination${sharePublic ? ' is-selected' : ''}`}>
+            <input type="checkbox" checked={sharePublic} onChange={(event) => setSharePublic(event.target.checked)} />
+            <span className="create-hub__destination-icon"><Globe size={22} /></span>
+            <span className="create-hub__destination-copy"><strong>Public</strong><small>Share with everyone</small></span>
+            <span className="create-hub__check"><Check size={15} /></span>
+          </label>
+          <label className={`create-hub__destination${shareCommunity ? ' is-selected' : ''}`}>
+            <input type="checkbox" checked={shareCommunity} onChange={(event) => toggleCommunityDestination(event.target.checked)} />
+            <span className="create-hub__destination-icon"><Users size={22} /></span>
+            <span className="create-hub__destination-copy"><strong>Community</strong><small>{selectedGroupIds.length ? `${selectedGroupIds.length} groups selected` : 'Share with your groups'}</small></span>
+            <span className="create-hub__check"><Check size={15} /></span>
+          </label>
+        </div>
+        {shareCommunity && <button type="button" className="create-hub__group-picker" onClick={() => setCommunityPickerOpen(true)}><Users size={17} /><span>Select community groups</span><strong>{selectedGroupIds.length}</strong><span aria-hidden="true">›</span></button>}
+      </section>
+
       {error && <p className="field__error" role="alert">{error}</p>}
+      <div className="create-hub__publish">
+        <div><Sparkles size={17} /><span>Ready when you are.</span></div>
+        <Button type="submit" disabled={(!text.trim() && !mediaFile) || isSaving || groupsLoading}>{isSaving ? 'Publishing…' : 'Share your post'} {!isSaving && <Send size={17} />}</Button>
+      </div>
     </form>
 
-    {communityPickerOpen && <div role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setCommunityPickerOpen(false) }} style={{ position: 'fixed', inset: 0, zIndex: 1000, background: 'rgba(0,0,0,.56)', display: 'grid', placeItems: 'center', padding: 18 }}>
-      <section role="dialog" aria-modal="true" aria-labelledby="community-picker-title" className="create-post-box" style={{ width: 'min(100%, 440px)', maxHeight: 'min(80dvh, 620px)', overflow: 'auto', background: 'var(--surface, #fff)', color: 'var(--text, #222)', boxShadow: '0 20px 70px rgba(0,0,0,.3)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-          <div><h2 id="community-picker-title" style={{ margin: 0 }}>Select communities</h2><p className="micro-note">Choose every group that should receive this post.</p></div>
-          <button type="button" aria-label="Close community picker" className="button button--outline" onClick={() => setCommunityPickerOpen(false)}><X size={18} /></button>
+    {communityPickerOpen && <div role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setCommunityPickerOpen(false) }} className="create-hub__modal-backdrop">
+      <section role="dialog" aria-modal="true" aria-labelledby="community-picker-title" className="create-post-box create-hub__modal">
+        <div className="create-hub__modal-head">
+          <div><span className="eyebrow">YOUR CIRCLES</span><h2 id="community-picker-title">Choose communities</h2><p className="micro-note">Select every group that should receive this post.</p></div>
+          <button type="button" aria-label="Close community picker" className="button button--outline button--icon" onClick={() => setCommunityPickerOpen(false)}><X size={18} /></button>
         </div>
-        {groupsLoading ? <Loading label="Loading your communities" /> : groups.length ? <div style={{ display: 'grid', gap: 8, margin: '16px 0' }}>{groups.map((group) => <label key={group.id} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: 12, borderRadius: 12, border: '1px solid var(--border, #ddd)', cursor: 'pointer' }}>
+        {groupsLoading ? <Loading label="Loading your communities" /> : groups.length ? <div className="create-hub__group-list">{groups.map((group) => <label key={group.id} className="create-hub__group-row">
           <input type="checkbox" checked={selectedGroupIds.includes(group.id)} onChange={() => toggleGroup(group.id)} />
-          <span style={{ flex: 1 }}>{group.name}</span>
+          <span>{group.name}</span>
           {selectedGroupIds.includes(group.id) && <Check size={18} />}
         </label>)}</div> : <p className="micro-note">You have not joined any community groups yet.</p>}
-        <div className="create-post-box__footer"><span>{selectedGroupIds.length} selected</span><Button type="button" onClick={() => { setCommunityPickerOpen(false); if (selectedGroupIds.length) setError('') }}>Done</Button></div>
+        <div className="create-hub__modal-footer"><span>{selectedGroupIds.length} selected</span><Button type="button" onClick={() => { setCommunityPickerOpen(false); if (selectedGroupIds.length) setError('') }}>Done</Button></div>
       </section>
     </div>}
   </section>
+}
 }
